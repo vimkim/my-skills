@@ -1,6 +1,6 @@
 ---
 name: my-just-preference
-description: Create or refine a project justfile with useful zero-argument recipes for just --choose and remote-reachable serve bindings (0.0.0.0 or dev2 IP). Use when adding a justfile, curating project just commands, or adapting recipes to personal just preferences.
+description: Create or refine a project justfile with thin (three-line) zero-argument recipes for just --choose and remote-reachable serve bindings (0.0.0.0 or dev2 IP). Use when adding a justfile, curating project just commands, or adapting recipes to personal just preferences.
 ---
 
 # My justfile preferences
@@ -42,9 +42,18 @@ Development runs on a remote Linux server (such as `dev2`, IP `192.168.4.2`), so
 
 Order recipes by workflow (`default`, setup/install, serve/dev, check/test/lint/fmt, build, clean) or group them with `[group('...')]` when a `justfile` grows large.
 
+Keep every recipe **thin**: a body of at most three lines, so the `justfile` stays a readable menu of entry points.
+
+- Move longer logic (shebang blocks, loops, conditionals, multi-step pipelines) into an executable script and call it from a one-line recipe with passthrough args, for example `passed *date:` → `utils/ci-passed.sh {{date}}`.
+- Place scripts in the repository's existing script directory (`scripts/`, `utils/`, `bin/`); create `utils/` when none exists.
+- Write the script in shell, or in Python run with `uv run` (inline script metadata for dependencies) when parsing or data handling outgrows shell.
+- Keep defaults, usage text, and error handling in the script, so the script runs standalone and the recipe only forwards arguments.
+- Apply the limit to existing recipes you touch: a plain command list replaces a `#!/usr/bin/env bash` + `set -euo pipefail` wrapper, because `just` already stops at the first failing line.
+
 Verify the resulting `justfile` before finishing:
 
 1. Run `just --list` and confirm clean syntax and clear descriptions for every public recipe.
+   Confirm every recipe body is three lines or fewer.
 2. Inspect the exact `just --choose` candidates without running any recipe:
    ```sh
    just --chooser 'sh -c "cat >&2"' --choose
