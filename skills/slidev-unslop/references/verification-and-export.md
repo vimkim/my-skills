@@ -41,6 +41,8 @@ DOM metrics alone do not catch visual defects. Inspect every generated `.verify/
 
 ## PDF export (`scripts/export_pdf.mjs`)
 
+Optional, user-triggered only: do not run `just export-pdf` automatically during deck edits or verification unless the user explicitly asks for a PDF export.
+
 `scripts/export_pdf.mjs` renders each slide individually using `page.emulateMedia({ media: 'screen' })` and `page.pdf({ width: '1280px', height: '720px', printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } })`, then merges all pages with `pdf-lib`. Emulating `screen` media avoids print-stylesheet overrides that strip colors or reflow 16:9 grids.
 
 Useful options:

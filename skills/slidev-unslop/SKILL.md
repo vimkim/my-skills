@@ -54,9 +54,9 @@ Read [verification and export](references/verification-and-export.md) for Playwr
 
 *Done when*: `just verify` exits `0` and every screenshot in `.verify/` passes visual inspection.
 
-## Step 5 — Export PDF and confirm deliverables
+## Step 5 — Confirm deliverables
 
-1. Run `just export-pdf` when a PDF handout is needed. Confirm the output file exists, is non-empty, and matches the total slide count.
+1. Do **not** run `just export-pdf` automatically after slide edits; leave PDF export to the user on demand (or run only when explicitly requested).
 2. Report the served URLs (`http://localhost:<port>/` and any LAN/hostname URLs without launching a GUI browser), the verification summary, and any remaining `<MediaSlot>` items awaiting real captures.
 
-*Done when*: requested build/PDF artifacts are verified on disk and the status summary accounts for every slide and pending media slot.
+*Done when*: build and visual verification pass and the status summary accounts for every slide and pending media slot.
