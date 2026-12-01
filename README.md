@@ -11,6 +11,7 @@ This repository is a **source collection**: edit skills here. Installed skills a
 | `just-daemonize` | Make project service installation and operation reproducible through just | `just`, the project's runtime dependencies, and one process manager suited to the target host |
 | `my-just-preference` | Create or refine project justfiles with zero-arg `just --choose` recipes and remote-reachable `serve` defaults | `just` |
 | `my-site-preference` | Build personal web sites and dashboards with a just-daemonize service, my-just-preference recipes, light theme by default, unslop copy, and an archify page at `/architecture` | `just`, `uv` or the site's runtime, systemd user services, the `archify` and `unslop` skills, Playwright for screenshots |
+| `my-readme-preference` | Write bilingual English/Korean READMEs with light/dark editorial Pure SVG hero banners, code-backed Archify diagrams, and unslop copy | `archify` and `unslop` skills (plus optional `korean-humanizer`, `beautify-github-readme`, and Playwright for visual checks) |
 | `pr-review-guide` | Write Korean PR reviewer guides with revision evidence and linked answers | Git; hosting access for PR metadata when available; accepts a separate documentation destination such as `my-cubrid-docs` |
 | `resolve-greptile-comments` | Resolve replied Greptile review threads | Authenticated `gh` with repository permissions, Bash and standard shell tools |
 | `markdown-write` | Write and validate Markdown for docserve | Python 3; `docserve-check` with optional Playwright/Chromium support for Mermaid checks |
