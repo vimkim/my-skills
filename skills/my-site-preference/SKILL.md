@@ -1,0 +1,62 @@
+---
+name: my-site-preference
+description: Build or rework a personal web site, dashboard, or portal served from a server such as dev2, with my defaults: just-daemonize service, my-just-preference recipes, light theme by default, unslop copy and visuals, and an archify page at /about. Use when creating a new site or web dashboard, or reworking an existing one's service, theme, or docs.
+---
+
+# My site preference
+
+A **site** here is a small web page or dashboard that a server process runs on dev2 (`192.168.4.2`) for me or the team.
+Build every site on the same five pillars, in this order. Each step names the skill it uses and the condition that ends it.
+
+## 1. Service and port
+
+Read `just-daemonize` and follow it. A systemd user service is the default manager on dev2.
+
+- Pick a free port with `ss -Hltn 'sport = :<port>'` before you write it anywhere, and avoid ports other tools use by default (`8000`, `8080`, `3000`).
+- The service runs `just serve-dev2`, so the foreground command and the service share one entry point.
+- Read data files such as a link list on each request, so an edit needs no restart.
+- Make the stop path clean. systemd signals the whole cgroup and `uv run` forwards the same signal, so the server can receive SIGTERM twice: make the handler idempotent and write to stderr with `os.write`, not `print`. `just` exits 143 after SIGTERM; add `SuccessExitStatus=143` to the unit.
+
+*Done when* `just setup` run twice leaves one unit, `just up` serves the page, a `kill -9` of the server process is followed by a systemd restart, and `just restart` logs no failure.
+
+## 2. Recipes
+
+Read `my-just-preference` and follow it: zero-argument recipes for `just --choose`, bodies of at most three lines with longer logic in `utils/`, `serve` on `0.0.0.0` and `serve-dev2` on `192.168.4.2`.
+
+*Done when* `just --chooser 'sh -c "cat >&2"' --choose` lists every everyday recipe and the `serve` bindings resolve to `0.0.0.0` or `192.168.4.2`.
+
+## 3. Light theme by default
+
+The page opens in light theme whatever the system setting is. Dark is an opt-in.
+
+- Define color tokens on `:root` for light and override them under `:root[data-theme=dark]`. Do not switch on `prefers-color-scheme`.
+- Add a theme button that toggles `data-theme` and saves the choice in `localStorage`, wrapped in `try`/`catch`.
+- Apply a saved choice from an inline script in `<head>`, so a dark choice causes no light flash on load.
+
+*Done when* a headless browser with `color_scheme="dark"` opens the page in light theme, and after one button click and a reload it shows dark.
+
+## 4. Unslop
+
+Read `~/.claude/skills/unslop/SKILL.md` and apply its rules to every user-visible string: page copy, descriptions, README, and commit messages. For Korean copy, use plain sentences that say what each item shows.
+For visuals, apply the restraint from `slidev-unslop` `references/visual-and-copy-rules.md`: one accent color, hairline borders, a list or table instead of a card grid, no gradients, no decorative emojis.
+Semantic colors such as up and down marks are fine when they carry state.
+
+*Done when* every string on the page states a concrete fact, and screenshots show one accent color and no decoration that carries no information.
+
+## 5. Archify page at /about
+
+Read `archify` and write an explainer of the finished site, not of a plan.
+
+- Keep the source in the repository at `docs/site.archify.md` and commit the built `docs/site.html`. Ignore the receipts: `docs/*.finalize*.json` and `docs/*.delivery.json`.
+- Add a `docs` recipe that runs `finalize explainer`, with the archify CLI path overridable by an `ARCHIFY` variable.
+- Serve the page at `/about` and link to it from the main page footer.
+- The archify explainer starts in `auto` theme. Serve it in light theme by replacing `let theme = 'auto';` with `let theme = 'light';` when sending the page, and add a test that fails when a rebuilt `docs/site.html` no longer contains that line.
+
+*Done when* `/about` returns the page in light theme in a headless browser and the footer link reaches it.
+
+## Verify and register
+
+- Take headless Playwright screenshots of light, dark, and 390 px mobile widths, then read them. Check for horizontal scroll and console errors. If the Playwright package expects a browser that is not installed, pass `executable_path` of a cached `~/.cache/ms-playwright/chromium_headless_shell-*` build instead of downloading one.
+- Add the new site to the dev2 portal: a `[[site]]` entry in `~/gh/cubrid-dev2-site/sites.toml`. Run `just check` there. The portal reads the file on each load.
+
+*Done when* the screenshots pass inspection and the site shows as up on `http://192.168.4.2:9999/`.
