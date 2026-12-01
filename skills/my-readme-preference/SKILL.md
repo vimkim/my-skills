@@ -13,8 +13,8 @@ Read the repository's real entry points (`README*`, `justfile`, `package.json`, 
 
 Pick one profile matching repository scope:
 
-- **Compact** (small CLIs, single-purpose utilities, scripts, skill collections): `1200x240` hero, short quickstart, one Archify diagram, concise usage and reference.
-- **Full** (services, dashboards, multi-module apps, libraries): `1200x320` hero, concrete proof (real terminal output or screenshot when available), quickstart, Archify diagram, detailed usage/configuration, and development/architecture notes.
+- **Compact** (small CLIs, single-purpose utilities, scripts, skill collections): `1200x240` hero, one Archify diagram, short quickstart, concise usage and reference.
+- **Full** (services, dashboards, multi-module apps, libraries): `1200x320` hero, Archify diagram, quickstart, concrete proof (real terminal output or screenshot when available), detailed usage/configuration, and development/architecture notes.
 
 Use these fixed defaults without asking boilerplate setup questions: whole-README scope, Pure SVG assets (use raster or GIF only when explicitly requested), plain Markdown headings and tables without shields.io badge clutter, no decorative emojis, and no third-party "README made with" attribution banners.
 
@@ -33,9 +33,9 @@ Follow this reading order so a reader understands and runs the project within 30
 
 1. Hero banner (`<picture>` light/dark Pure SVG).
 2. Language switcher + 1–2 factual sentences stating what the project does.
-3. Quickstart: shortest working install and first command (prefer 3 lines or fewer; include `just --choose` when the repo follows `my-just-preference`).
-4. Proof (`Full` profile only, when a real screenshot or terminal capture clarifies the result before internals).
-5. How it works: code-backed Archify SVG (`<picture>` light/dark) + 2–3 plain sentences explaining the flow so the section still reads cleanly if images fail. For web services following `my-site-preference`, link the live `/architecture` explainer here.
+3. How it works: code-backed Archify SVG (`<picture>` light/dark) + 2–3 plain sentences explaining the flow so the section still reads cleanly if images fail. For web services following `my-site-preference`, link the live `/architecture` explainer here.
+4. Quickstart: shortest working install and first command (prefer 3 lines or fewer; include `just --choose` when the repo follows `my-just-preference`).
+5. Proof (`Full` profile only, when a real screenshot or terminal capture clarifies the result).
 6. Usage and configuration: real commands, flags, or key options.
 7. Development and license: tests, asset regeneration command (if any), and license.
 
