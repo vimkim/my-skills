@@ -49,10 +49,10 @@ Read `archify` and write an explainer of the finished site's structure and opera
 
 - Keep the source in the repository at `docs/architecture.archify.md` and commit the built `docs/architecture.html`. Ignore the receipts: `docs/*.finalize*.json` and `docs/*.delivery.json`.
 - Add a `docs` recipe that runs `finalize explainer`, with the archify CLI path overridable by an `ARCHIFY` variable.
-- Serve the page at `/architecture` and link to it from the main page footer.
+- Serve the page at `/architecture`. Link to it from the last line of the root page footer, in the footer's small muted text: only curious readers look for it, so the site list stays first.
 - The archify explainer starts in `auto` theme. Serve it in light theme by replacing `let theme = 'auto';` with `let theme = 'light';` when sending the page, and add a test that fails when a rebuilt `docs/architecture.html` no longer contains that line.
 
-*Done when* `/architecture` returns the page in light theme in a headless browser and the footer link reaches it.
+*Done when* `/architecture` returns the page in light theme in a headless browser and the last footer line on the root page links to it.
 
 ## Verify and register
 
