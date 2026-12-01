@@ -57,6 +57,6 @@ Read `archify` and write an explainer of the finished site's structure and opera
 ## Verify and register
 
 - Take headless Playwright screenshots of light, dark, and 390 px mobile widths, then read them. Check for horizontal scroll and console errors. If the Playwright package expects a browser that is not installed, pass `executable_path` of a cached `~/.cache/ms-playwright/chromium_headless_shell-*` build instead of downloading one.
-- Add the new site to the dev2 portal: a `[[site]]` entry in `~/gh/cubrid-dev2-site/sites.toml`. Run `just check` there. The portal reads the file on each load.
+- Register the site with the `cubrid-dev2-site-register` skill. It adds the dev2 portal link, a `sync` recipe in the site's repository, and the `daily-update-cubrid-dev2` entry, or explains why a site that does not run on dev2 stays unregistered.
 
 *Done when* the screenshots pass inspection and the site shows as up on `http://192.168.4.2:9999/`.
