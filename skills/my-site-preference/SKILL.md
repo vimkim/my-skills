@@ -1,6 +1,6 @@
 ---
 name: my-site-preference
-description: Build or rework a personal web site, dashboard, or portal served from a server such as dev2, with my defaults: just-daemonize service, my-just-preference recipes, light theme by default, unslop copy and visuals, and an archify page at /about. Use when creating a new site or web dashboard, or reworking an existing one's service, theme, or docs.
+description: Build or rework a personal web site, dashboard, or portal served from a server such as dev2, using just-daemonize, my-just-preference, a light default theme, unslop copy and visuals, and an archify page at /about. Use when creating a new site or web dashboard, or reworking an existing one's service, theme, or docs.
 ---
 
 # My site preference
