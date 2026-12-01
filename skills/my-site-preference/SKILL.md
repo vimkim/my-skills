@@ -1,6 +1,6 @@
 ---
 name: my-site-preference
-description: Build or rework a personal web site, dashboard, or portal served from a server such as dev2, using just-daemonize, my-just-preference, a light default theme, unslop copy and visuals, and an archify page at /about. Use when creating a new site or web dashboard, or reworking an existing one's service, theme, or docs.
+description: Build or rework a personal web site, dashboard, or portal served from a server such as dev2, using just-daemonize, my-just-preference, a light default theme, unslop copy and visuals, and an archify page at /architecture. Use when creating a new site or web dashboard, or reworking an existing one's service, theme, or docs.
 ---
 
 # My site preference
@@ -43,16 +43,16 @@ Semantic colors such as up and down marks are fine when they carry state.
 
 *Done when* every string on the page states a concrete fact, and screenshots show one accent color and no decoration that carries no information.
 
-## 5. Archify page at /about
+## 5. Archify page at /architecture
 
-Read `archify` and write an explainer of the finished site, not of a plan.
+Read `archify` and write an explainer of the finished site's structure and operation, not of a plan. Developers are the readers, so the path is `/architecture`, not `/about`.
 
-- Keep the source in the repository at `docs/site.archify.md` and commit the built `docs/site.html`. Ignore the receipts: `docs/*.finalize*.json` and `docs/*.delivery.json`.
+- Keep the source in the repository at `docs/architecture.archify.md` and commit the built `docs/architecture.html`. Ignore the receipts: `docs/*.finalize*.json` and `docs/*.delivery.json`.
 - Add a `docs` recipe that runs `finalize explainer`, with the archify CLI path overridable by an `ARCHIFY` variable.
-- Serve the page at `/about` and link to it from the main page footer.
-- The archify explainer starts in `auto` theme. Serve it in light theme by replacing `let theme = 'auto';` with `let theme = 'light';` when sending the page, and add a test that fails when a rebuilt `docs/site.html` no longer contains that line.
+- Serve the page at `/architecture` and link to it from the main page footer.
+- The archify explainer starts in `auto` theme. Serve it in light theme by replacing `let theme = 'auto';` with `let theme = 'light';` when sending the page, and add a test that fails when a rebuilt `docs/architecture.html` no longer contains that line.
 
-*Done when* `/about` returns the page in light theme in a headless browser and the footer link reaches it.
+*Done when* `/architecture` returns the page in light theme in a headless browser and the footer link reaches it.
 
 ## Verify and register
 
