@@ -18,6 +18,7 @@ This repository is a **source collection**: edit skills here. Installed skills a
 | `serve-docs` | Provide direct HTTPS links after creating human-readable documents | Access to the persistent docserve server on dev2 |
 | `decide` | List the decisions only the user can make before work continues, or run `close-gate` when nothing remains | None (`close-gate` when nothing remains); invoked by the user only |
 | `musk` | Alias of `decide`; `tests/test_skill_aliases.py` keeps both bodies identical | None; invoked by the user only |
+| `profile-showcase` | Propose a new project for the `vimkim/vimkim` profile README and add it after confirmation | Authenticated `gh` with push access to `vimkim/vimkim`, Git, Python 3; invoked by the user only |
 | `vimkim-mode` | Apply personal conventions, resumable handoffs, and CUBRID TC merge reporting | The owner's global guidance and CUBRID policy files; invoked by the user only |
 | `close-gate` | Fail-closed audit of unpersisted loose ends and live workspace state before closing a session | None; read-only git/tracker checks run when present |
 | `record-failure` | Record recurring workflow, skill, hook, or tool failures for structural follow-up | `failure-tracker` CLI and configured SQLite ledger |
