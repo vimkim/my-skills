@@ -13,7 +13,7 @@ This repository is a **source collection**: edit skills here. Installed skills a
 | `my-site-preference` | Build personal web sites and dashboards with a just-daemonize service, my-just-preference recipes, light theme by default, unslop copy, and an archify page at `/architecture` | `just`, `uv` or the site's runtime, systemd user services, the `archify` and `unslop` skills, Playwright for screenshots |
 | `my-readme-preference` | Write bilingual English/Korean READMEs with light/dark editorial Pure SVG hero banners, code-backed Archify diagrams, and unslop copy | `archify` and `unslop` skills (plus optional `korean-humanizer`, `beautify-github-readme`, and Playwright for visual checks) |
 | `pr-review-guide` | Write Korean PR reviewer guides with revision evidence and linked answers | Git; hosting access for PR metadata when available; accepts a separate documentation destination such as `my-cubrid-docs` |
-| `resolve-greptile-comments` | Resolve replied Greptile review threads | Authenticated `gh` with repository permissions, Bash and standard shell tools |
+| `resolve-greptile-comments` | Request a Greptile re-review so Greptile resolves its replied threads; list the rest for the user | Authenticated `gh` with repository permissions, Bash and standard shell tools |
 | `markdown-write` | Write and validate Markdown for docserve | Python 3; `docserve-check` with optional Playwright/Chromium support for Mermaid checks |
 | `track-work` | Maintain durable work status and history | `work-tracker` CLI and configured ledger |
 | `serve-docs` | Provide direct HTTPS links after creating human-readable documents | Access to the persistent docserve server on dev2 |

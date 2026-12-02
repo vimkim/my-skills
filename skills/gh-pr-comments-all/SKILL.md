@@ -8,7 +8,7 @@ argument-hint: "<pr-url-or-number>"
 
 A GitHub PR's "comments" live in three separate REST endpoints. Querying only `/pulls/{n}/comments` (the obvious one) silently drops top-level review bodies and PR-page discussion comments. This skill fetches all three, merges them, and prints a chronological view grouped by source.
 
-This skill intentionally does NOT call the GraphQL `reviewThreads` endpoint — `isResolved` and `isOutdated` thread state is out of scope. If the user specifically needs to close already-replied Greptile bot threads, use `resolve-greptile-comments`. For raw thread-state on arbitrary reviewers, query the GraphQL endpoint directly, e.g.:
+This skill intentionally does NOT call the GraphQL `reviewThreads` endpoint — `isResolved` and `isOutdated` thread state is out of scope. If the user specifically needs to close out already-replied Greptile bot threads, use `resolve-greptile-comments` (it requests a Greptile re-review; agents leave thread resolution to Greptile and the user). For raw thread-state on arbitrary reviewers, query the GraphQL endpoint directly, e.g.:
 
 ```bash
 gh api graphql -f query='{repository(owner:"OWNER",name:"REPO"){pullRequest(number:N){reviewThreads(first:100){nodes{isResolved isOutdated comments(first:1){nodes{author{login} path}}}}}}}'
@@ -197,4 +197,4 @@ Caveat to print in the output: this skill does not read GraphQL `isResolved`, so
 - **Deleted users** — handled in Step 2's jq: `null` user is projected as `"ghost"`.
 - **Rate limits** — three `--paginate` calls run in parallel are fine (well under the 5000 req/hr authenticated limit for a single PR). For repeated batch runs across many PRs, watch for `403 rate limit exceeded` and respect the `X-RateLimit-Reset` header. The secondary rate limit on rapid parallel calls is not a concern at fan-out=3.
 - **Empty streams** — `jq -s` on an empty file emits `[]`. Concatenating an empty stream contributes zero objects to `merged.json`, so a PR with zero issue comments still produces a valid result.
-- **GraphQL state out of scope** — this skill does not return `isResolved`/`isOutdated`. If the user needs to close already-replied Greptile threads, defer to `resolve-greptile-comments`. For raw thread state on arbitrary reviewers, run the GraphQL one-liner shown at the top of this skill.
+- **GraphQL state out of scope** — this skill does not return `isResolved`/`isOutdated`. If the user needs to close out already-replied Greptile threads, defer to `resolve-greptile-comments`. For raw thread state on arbitrary reviewers, run the GraphQL one-liner shown at the top of this skill.
