@@ -1,12 +1,12 @@
 ---
 name: my-site-preference
-description: Build or rework a personal web site, dashboard, or portal served from a server such as dev2, using just-daemonize, my-just-preference, a light default theme, unslop copy and visuals, and an archify page at /architecture. Use when creating a new site or web dashboard, or reworking an existing one's service, theme, or docs.
+description: Build or rework a personal web site, dashboard, or portal served from a server such as dev2, using just-daemonize, my-just-preference, a light default theme, unslop copy and visuals, an archify page at /architecture, and Scalar OpenAPI docs at /api-docs when exposing HTTP APIs. Use when creating a new site or web dashboard, or reworking an existing one's service, theme, or docs.
 ---
 
 # My site preference
 
 A **site** here is a small web page or dashboard that a server process runs on dev2 (`192.168.4.2`) for me or the team.
-Build every site on the same five pillars, in this order. Each step names the skill it uses and the condition that ends it.
+Build every site on the same core pillars in order, plus the conditional API docs pillar when the site exposes HTTP APIs. Each step names the skill it uses and the condition that ends it.
 
 ## 1. Service and port
 
@@ -53,6 +53,18 @@ Read `archify` and write an explainer of the finished site's structure and opera
 - The archify explainer starts in `auto` theme. Serve it in light theme by replacing `let theme = 'auto';` with `let theme = 'light';` when sending the page, and add a test that fails when a rebuilt `docs/architecture.html` no longer contains that line.
 
 *Done when* `/architecture` returns the page in light theme in a headless browser and the last footer line on the root page links to it.
+
+## 6. API docs at /api-docs (when serving HTTP APIs)
+
+Skip this pillar for HTML-only portals and static sites with no API beyond `/health`. When the site exposes JSON or REST endpoints for CLIs, scripts, or external clients, document them with OpenAPI and **Scalar**.
+
+- Serve the OpenAPI 3.x document at `/openapi.json` and the interactive Scalar UI at `/api-docs`.
+- Pick the simplest Scalar wiring for the stack: a pinned-version `@scalar/api-reference` CDN `<script>` calling `Scalar.createApiReference` or an official framework integration package.
+- Generate `/openapi.json` from code and route schemas whenever the framework supports it. For lightweight servers without schema generation, commit `docs/openapi.yaml` (or `.json`), serve it at `/openapi.json`, and add a test that fails when any public API route is missing from the spec.
+- Configure Scalar to open in light theme regardless of system preference (`darkMode: false`, keeping dark mode opt-in).
+- Link to `/api-docs` next to the `/architecture` link on the last line of the root page footer, in the same small muted text (for example, `Architecture · API Docs`).
+
+*Done when* `/openapi.json` returns a valid OpenAPI 3.x document covering every public API route, `/api-docs` opens in light theme with no console errors in a headless browser with `color_scheme="dark"`, and the root footer links to it next to `/architecture`.
 
 ## Verify and register
 
