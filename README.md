@@ -23,6 +23,7 @@ This repository is a **source collection**: edit skills here. Installed skills a
 | `vimkim-mode` | Apply personal conventions, resumable handoffs, and CUBRID TC merge reporting | The owner's global guidance and CUBRID policy files; invoked by the user only |
 | `close-gate` | Fail-closed audit of unpersisted loose ends and live workspace state before closing a session | None; read-only git/tracker checks run when present |
 | `cc` | Alias of `close-gate`; `tests/test_skill_aliases.py` keeps both bodies identical | None; invoked by the user only |
+| `cg` | Alias of `close-gate`; `tests/test_skill_aliases.py` keeps both bodies identical | None; invoked by the user only |
 | `record-failure` | Record recurring workflow, skill, hook, or tool failures for structural follow-up | `failure-tracker` CLI and configured SQLite ledger |
 | `improve-failures` | Triage open `failure-tracker` patterns and dispatch parallel root-cause fixes across repos | `failure-tracker` CLI, Git worktrees, and target repo verification commands |
 | `slidev-unslop` | Build or reshape editorial, zero-AI-slop Slidev decks with plain-text copy export, content lint, visual verification, and PDF export | Node.js 22+, Slidev (`@slidev/cli`), Playwright/Chromium and `pdf-lib` for verification/PDF export, optional `just` |

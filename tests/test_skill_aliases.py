@@ -14,3 +14,6 @@ class SkillAliases(unittest.TestCase):
 
     def test_cc_repeats_close_gate(self):
         self.assertEqual(body('cc'), body('close-gate'), 'edit skills/cc/SKILL.md together with skills/close-gate/SKILL.md')
+
+    def test_cg_repeats_close_gate(self):
+        self.assertEqual(body('cg'), body('close-gate'), 'edit skills/cg/SKILL.md together with skills/close-gate/SKILL.md')
