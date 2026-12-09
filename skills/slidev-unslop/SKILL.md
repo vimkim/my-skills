@@ -1,6 +1,6 @@
 ---
 name: slidev-unslop
-description: Build or reshape editorial, zero-AI-slop Slidev decks from talks, notes, or existing slides. Use when creating a technical presentation with Slidev, converting a dark or card-heavy deck into a light editorial layout, verifying 1280x720 slide overflow and images with Playwright, or wiring remote-safe Slidev dev/build/PDF scripts.
+description: Build or reshape editorial, zero-AI-slop Slidev decks from talks, notes, or existing slides. Use when creating a technical presentation with Slidev, converting a dark or card-heavy deck into a light editorial layout, auditing deck copy via plain-text export and deterministic content linting, verifying 1280x720 slide overflow and images with Playwright, or wiring remote-safe Slidev dev/build/PDF scripts.
 ---
 
 # Slidev Unslop
@@ -26,7 +26,7 @@ Use companion skills when available: `slidev` for Slidev syntax and built-in fea
    - `assets/style-editorial.css` -> `style.css` (editorial primitives scoped under `html:not(.dark)`).
    - `assets/components/MediaSlot.vue` -> `components/MediaSlot.vue` (drop-in image/GIF slot marked `data-optional-media="true"`).
    - `assets/global-bottom.vue` -> `global-bottom.vue` (page footer hidden on `cover` and `section` layouts).
-   - `assets/scripts/verify_slides.mjs`, `assets/scripts/export_pdf.mjs`, `assets/scripts/serve_dist.mjs` -> `scripts/`.
+   - `assets/scripts/slide_utils.mjs`, `assets/scripts/export_text.mjs`, `assets/scripts/lint_deck.mjs`, `assets/scripts/verify_slides.mjs`, `assets/scripts/export_pdf.mjs`, `assets/scripts/serve_dist.mjs` -> `scripts/` (optionally add `deck-lint.config.json` for banned stale terms, talk duration, or `extraDocs`).
    - `assets/justfile.template` -> `justfile` (zero-argument `just --choose` recipes binding `0.0.0.0`; keep browser auto-opening disabled on remote/SSH servers).
 
 *Done when*: `npm run build` succeeds and `just --list` and `just --chooser 'sh -c "cat >&2"' --choose` display the expected zero-arg recipes.
@@ -40,19 +40,22 @@ Read [visual and copy rules](references/visual-and-copy-rules.md) and apply thes
 - **Escape `<`, `>`, and `&` inside raw HTML and CLI blocks**: write `&lt;`, `&gt;`, and `&amp;` so Vue's template compiler does not parse shell redirections or type parameters as HTML tags.
 - **Constrain visual and media heights explicitly**: size stages and media wrappers with fixed heights or flex constraints (`h-[335px]`, `min-h-0`, `object-contain`) so every 16:9 slide fits within `1280x720` with zero scrollbars.
 - **Use `<MediaSlot>` for uncaptured screenshots or GIFs**: pending captures display clean dashed instructions without failing broken-image checks.
+- **Avoid hardcoded numeric slide cross-references**: never write `Slide 5` or `5·6번의 문제`; refer to section or topic names instead so inserting or reordering slides cannot leave stale references.
 - **Unslop copy and presenter notes**: remove AI clichés in English and Korean, prefer concrete numbers, commands, and trade-offs, and write timed conversational notes in HTML comments (`<!-- [MM:SS - MM:SS] ... -->`).
 
 *Done when*: all slides match the planned layout cadence, build with zero Vue/Vite template errors, and satisfy the copy and notes checklist.
 
-## Step 4 — Verify programmatically and visually
+## Step 4 — Verify content, copy, and visuals
 
-Read [verification and export](references/verification-and-export.md) for Playwright resolution, flags, and triage.
+Read [verification and export](references/verification-and-export.md) for lint checks, plain-text copy audit, Playwright resolution, flags, and triage.
 
-1. Run `just verify` to build `dist/`, capture `1280x720` screenshots in `.verify/slide-XX.png`, and assert `overflowY <= 4`, `overflowX <= 4`, zero broken required `<img>` elements, and zero unexpected page or console errors.
-2. Inspect every rendered screenshot in `.verify/` using `read_file`. Check for clipped SVG labels or viewBoxes, unintended `<pre><code>` blocks from CommonMark indentation, collapsed CLI newlines, footer collisions, low contrast, and repetitive slide rhythm.
-3. Fix any layout, overflow, or visual defect and re-run `just verify` until both the automated gate and visual inspection are clean.
+1. Run `just lint` (`node scripts/lint_deck.mjs`) to catch hardcoded slide cross-references, configured stale terms, `Total`/`합계` table arithmetic errors, missing required assets, speaker-note timeline gaps, and `SPEAKER_SCRIPT.md` drift before building.
+2. Run `just text` (`node scripts/export_text.mjs --with-notes`) and read the plain-text export to audit copy without ~70% HTML/Tailwind markup noise. Explicitly check cross-slide stat consistency (for example conflicting counts across headlines), media/GIF caption alignment with body text, and conversational flow.
+3. Run `just verify` to lint `slides.md`, build `dist/`, capture `1280x720` screenshots in `.verify/slide-XX.png`, and assert `overflowY <= 4`, `overflowX <= 4`, zero broken required `<img>` elements, and zero unexpected page or console errors.
+4. Inspect every rendered screenshot in `.verify/` using `read_file`. Check for clipped SVG labels or viewBoxes, unintended `<pre><code>` blocks from CommonMark indentation, collapsed CLI newlines, footer collisions, low contrast, and repetitive slide rhythm.
+5. Fix any content, copy, layout, overflow, or visual defect and re-run `just verify` until the lint gate, plain-text copy audit, automated visual gate, and screenshot inspection are all clean.
 
-*Done when*: `just verify` exits `0` and every screenshot in `.verify/` passes visual inspection.
+*Done when*: `just lint` passes, the plain-text copy audit confirms consistent stats and captions, `just verify` exits `0`, and every screenshot in `.verify/` passes visual inspection.
 
 ## Step 5 — Confirm deliverables
 

@@ -31,9 +31,20 @@ export-pdf:
     @if [ ! -d dist ]; then npm run build; fi
     node scripts/export_pdf.mjs
 
-# Build and verify every slide at 1280x720 with headless Chromium
+# Run deterministic content lint on slides, assets, and speaker notes
+[group('verify')]
+lint:
+    node scripts/lint_deck.mjs
+
+# Export plain-text Markdown view of all slides (with speaker notes)
+[group('verify')]
+text:
+    node scripts/export_text.mjs --with-notes
+
+# Lint, build, and verify every slide at 1280x720 with headless Chromium
 [group('verify')]
 verify:
+    node scripts/lint_deck.mjs
     npm run build
     node scripts/verify_slides.mjs
 

@@ -12,9 +12,44 @@ Install verification/export dependencies in the deck repository when missing:
 npm install -D playwright-chromium pdf-lib
 ```
 
-## Automated gate (`scripts/verify_slides.mjs`)
+## Plain-text export (`scripts/export_text.mjs`)
 
-`scripts/verify_slides.mjs` serves `dist/` from an in-process HTTP server on `127.0.0.1` (ephemeral port `0`, with SPA fallback), opens each slide at `1280x720` in headless Chromium, and saves `.verify/slide-XX.png`.
+`scripts/export_text.mjs` strips HTML/Tailwind wrapper markup (`~70%` of raw `slides.md` bytes in dense decks) and emits clean per-slide headings, plain text, and optional speaker notes so copy reviews catch semantic errors without visual noise.
+
+Options:
+
+- `--with-notes`: include `**Speaker Note:**` blockquotes below each slide.
+- `--out <path>`: write the plain-text Markdown export to a file instead of stdout.
+- `--slides <path>`: read a slide file other than `./slides.md`.
+
+Stderr prints summary metrics (`slides`, `raw_no_notes`, `visible_plain`, and `markup_overhead`). During the plain-text pass, check cross-slide stat consistency (no conflicting numbers across headlines), verify media/GIF captions match what the body prose describes, and confirm transitions between slides read naturally.
+
+## Deterministic content lint (`scripts/lint_deck.mjs`)
+
+`scripts/lint_deck.mjs` parses `slides.md` with `scripts/slide_utils.mjs` and runs six deterministic checks before building (exiting `1` on any error):
+
+1. `slide-ref`: flags hardcoded numeric cross-references (`Slide 4`, `5·6번의 문제`, `슬라이드 3`) in visible text and speaker notes.
+2. `stale-term`: scans `slides.md`, configured `extraDocs`, `SPEAKER_SCRIPT.md`, and referenced `.svg` files under `public/` for banned legacy terms from `deck-lint.config.json` or `--ban`.
+3. `table-math`: verifies `Total` / `합계` column sums in Markdown pipe tables and whitespace-aligned `<pre>` tables (such as `tokei`), plus `Code + Comments <= Lines` when those headers appear.
+4. `asset-exists`: verifies every local `/assets/...` or `/media/...` reference outside `<MediaSlot>` exists and is non-empty under `public/`. Missing `<MediaSlot>` targets emit `[INFO]` unless `--strict-media` is set.
+5. `timeline`: when speaker notes exist (or `--require-notes` is set), verifies `[MM:SS - MM:SS]` headers start at `00:00`, advance contiguously without gaps, and end at `--duration` / `config.duration` / headmatter `duration`.
+6. `speaker-script`: when `SPEAKER_SCRIPT.md` is present, verifies `### <N>. ... (\`MM:SS - MM:SS\`)` section count, numbering, timestamps, and normalized spoken text match `slides.md` speaker notes.
+
+CLI flags: `--slides <path>`, `--script <path>`, `--config <path>`, `--duration <val>`, `--ban <term>` (repeatable), `--strict-media`, `--require-notes`. When present in the project root, `deck-lint.config.json` is loaded automatically:
+
+```json
+{
+  "duration": "20min",
+  "staleTerms": ["old-name", { "term": "33건", "pattern": "(?:^|[^\\d])33건", "flags": "g" }],
+  "extraDocs": ["DEMO_AND_MEDIA_CHECKLIST.md", "public/media/README.md"],
+  "strictMedia": false,
+  "requireNotes": false
+}
+```
+
+## Automated visual gate (`scripts/verify_slides.mjs`)
+
+`just verify` runs `scripts/lint_deck.mjs`, `npm run build`, and `scripts/verify_slides.mjs`. `scripts/verify_slides.mjs` serves `dist/` from an in-process HTTP server on `127.0.0.1` (ephemeral port `0`, with SPA fallback), opens each slide at `1280x720` in headless Chromium, and saves `.verify/slide-XX.png`.
 
 Useful options:
 
