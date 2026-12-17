@@ -1,6 +1,6 @@
 ---
 name: my-site-preference
-description: Build or rework a personal web site, dashboard, or portal served from a server such as dev2, using just-daemonize, my-just-preference, a light default theme, unslop copy and visuals, an archify page at /architecture, and Scalar OpenAPI docs at /api-docs when exposing HTTP APIs. Use when creating a new site or web dashboard, or reworking an existing one's service, theme, or docs.
+description: Build or rework a personal web site, dashboard, or portal served from a server such as dev2, using just-daemonize, my-just-preference, a light default theme with One Dark dark mode, unslop copy and visuals, an archify page at /architecture, and Scalar OpenAPI docs at /api-docs when exposing HTTP APIs. Use when creating a new site or web dashboard, or reworking an existing one's service, theme, or docs.
 ---
 
 # My site preference
@@ -27,13 +27,26 @@ Read `my-just-preference` and follow it: zero-argument recipes for `just --choos
 
 ## 3. Light theme by default
 
-The page opens in light theme whatever the system setting is. Dark is an opt-in.
+The page opens in light theme whatever the system setting is. Dark is an opt-in using the traditional Atom **One Dark** palette.
 
 - Define color tokens on `:root` for light and override them under `:root[data-theme=dark]`. Do not switch on `prefers-color-scheme`.
+- Reuse the same One Dark `:root[data-theme=dark]` tokens on every secondary page (`/api-docs`, `/skill`, sub-pages):
+
+  | Role | Hex | Notes |
+  | --- | --- | --- |
+  | Canvas | `#282c34` | `--bg`, `--paper`, `--page-bg` |
+  | Recessed surface | `#21252b` | panels, headers, code blocks, filled-accent ink |
+  | Raised / hover | `#2c313a` | hover, active rows (`#323842` / `#3e4451` for stronger states) |
+  | Border / hairline | `#3e4451` | `--line`, `--border` (`#4b5263` for strong dividers) |
+  | Primary text | `#abb2bf` | `--ink`, `--body` (`#d7dae0` when distinguishing strong headings) |
+  | Muted / idle text | `#8e95a3` | WCAG-AA readable secondary text (`#5c6370` for de-emphasized/comment marks) |
+  | Single accent | `#61afef` / `#56b6c2` | blue (`#61afef`) or cyan (`#56b6c2`), matching the site's light accent family |
+  | Semantic state | `#98c379` / `#e5c07b` / `#e06c75` / `#c678dd` | ok green / warn yellow (orange `#d19a66`) / danger red / merged purple |
+
 - Add a theme button that toggles `data-theme` and saves the choice in `localStorage`, wrapped in `try`/`catch`.
 - Apply a saved choice from an inline script in `<head>`, so a dark choice causes no light flash on load.
 
-*Done when* a headless browser with `color_scheme="dark"` opens the page in light theme, and after one button click and a reload it shows dark.
+*Done when* a headless browser with `color_scheme="dark"` opens the page in light theme, and after one button click and a reload it shows the `#282c34` One Dark canvas.
 
 ## 4. Unslop
 
