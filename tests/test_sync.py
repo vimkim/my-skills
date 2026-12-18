@@ -7,7 +7,23 @@ import sys
 import tempfile
 import unittest
 
+if os.name == 'nt':
+    import _winapi
+
 REPO = Path(__file__).resolve().parents[1]
+
+
+def is_link(path):
+    return path.is_symlink() or (hasattr(path, 'is_junction') and path.is_junction())
+
+
+def make_dir_link(link, target):
+    link = Path(link)
+    target = Path(target)
+    if os.name == 'nt':
+        _winapi.CreateJunction(str(target.resolve()), str(link))
+    else:
+        link.symlink_to(target)
 
 
 class SyncCommands(unittest.TestCase):
@@ -25,6 +41,19 @@ class SyncCommands(unittest.TestCase):
         self.home = self.base / 'home'
         self.home.mkdir()
         self.env = dict(os.environ)
+        real_home = Path.home()
+        if os.name == 'nt' and self.env.get('LOCALAPPDATA'):
+            default_mise_data = Path(self.env['LOCALAPPDATA']) / 'mise'
+        else:
+            default_mise_data = Path(self.env.get('XDG_DATA_HOME', str(real_home / '.local/share'))) / 'mise'
+        default_mise_config = Path(self.env.get('XDG_CONFIG_HOME', str(real_home / '.config'))) / 'mise'
+        self.env.setdefault('MISE_DATA_DIR', str(default_mise_data))
+        self.env.setdefault('MISE_CONFIG_DIR', str(default_mise_config))
+        self.mise_tmp = tempfile.TemporaryDirectory(prefix='test-collection-mise-')
+        self.addCleanup(self.mise_tmp.cleanup)
+        mise_root = Path(self.mise_tmp.name)
+        self.env.setdefault('MISE_CACHE_DIR', str(mise_root / 'cache'))
+        self.env.setdefault('MISE_STATE_DIR', str(mise_root / 'state'))
         self.env['SKILLS_SYNC_PYTHON'] = sys.executable
         for key, value in {'HOME': self.home, 'CODEX_HOME': self.home / '.codex',
                            'CLAUDE_CONFIG_DIR': self.home / '.claude',
@@ -33,8 +62,15 @@ class SyncCommands(unittest.TestCase):
                            'XDG_CACHE_HOME': self.home / '.cache',
                            'XDG_DATA_HOME': self.home / '.local/share',
                            'npm_config_cache': self.home / '.npm', 'TMPDIR': self.base,
-                           'GIT_CONFIG_GLOBAL': '/dev/null'}.items():
+                           'GIT_CONFIG_GLOBAL': os.devnull}.items():
             self.env[key] = str(value)
+        if os.name == 'nt':
+            self.env['USERPROFILE'] = str(self.home)
+            self.env['TEMP'] = str(self.base)
+            self.env['TMP'] = str(self.base)
+            if self.home.drive:
+                self.env['HOMEDRIVE'] = self.home.drive
+                self.env['HOMEPATH'] = str(self.home)[len(self.home.drive):]
         self.env['SKILLS_SYNC_INSTALLER'] = json.dumps([sys.executable, str(REPO / 'tests/fake_installer.py')])
         self.state = self.home / '.local/state/skill-collections/state.json'
         self.lock = self.home / '.agents/.skill-lock.json'
@@ -51,12 +87,31 @@ class SyncCommands(unittest.TestCase):
         return folder
 
     def run_sync(self, dry=False, code=0):
-        run = subprocess.run(['just', '--justfile', str(self.root / 'justfile'), 'sync-dry-run' if dry else 'sync'], cwd=self.root, env=self.env, text=True, capture_output=True)
+        run = subprocess.run(['just', '--justfile', str(self.root / 'justfile'), 'sync-dry-run' if dry else 'sync'], cwd=self.root, env=self.env, text=True, encoding='utf-8', errors='replace', capture_output=True)
         self.assertEqual(run.returncode, code, run.stdout + run.stderr)
         return run.stdout + run.stderr
 
     def snapshot(self):
-        return {str(p.relative_to(self.base)): ('link', os.readlink(p)) if p.is_symlink() else ('dir',) if p.is_dir() else ('file', p.read_bytes(), p.stat().st_mode) for p in self.base.rglob('*')}
+        entries = {}
+        for directory, dirs, files in os.walk(self.base, followlinks=False):
+            kept_dirs = []
+            for name in dirs:
+                p = Path(directory) / name
+                rel = str(p.relative_to(self.base))
+                if is_link(p):
+                    entries[rel] = ('link', os.readlink(p))
+                else:
+                    entries[rel] = ('dir',)
+                    kept_dirs.append(name)
+            dirs[:] = kept_dirs
+            for name in files:
+                p = Path(directory) / name
+                rel = str(p.relative_to(self.base))
+                if is_link(p):
+                    entries[rel] = ('link', os.readlink(p))
+                else:
+                    entries[rel] = ('file', p.read_bytes(), p.stat().st_mode)
+        return entries
 
     def installed(self, name='alpha'):
         return self.home / '.agents/skills' / name
@@ -188,7 +243,7 @@ class SyncCommands(unittest.TestCase):
         original = self.home / '.agents'
         moved = self.home / 'moved-agents'
         original.rename(moved)
-        original.symlink_to(moved)
+        make_dir_link(original, moved)
         before = self.snapshot()
         self.run_sync(code=1)
         self.assertEqual(before, self.snapshot())
@@ -209,12 +264,12 @@ class SyncCommands(unittest.TestCase):
         self.run_sync()
         link = self.home / '.claude/skills/alpha'
         link.unlink()
-        link.symlink_to(self.root / 'skills/alpha')
+        make_dir_link(link, self.root / 'skills/alpha')
         before = self.snapshot()
         self.run_sync(code=2)
         self.assertEqual(before, self.snapshot())
         link.unlink()
-        link.symlink_to(self.installed())
+        make_dir_link(link, self.installed())
         shadow = self.home / '.codex/skills/alpha'
         shadow.mkdir(parents=True)
         (shadow / 'SKILL.md').write_text('User skill')
@@ -265,14 +320,21 @@ class SyncCommands(unittest.TestCase):
 
     def test_source_symlink_rejected(self):
         folder = self.skill()
-        (folder / 'escape').symlink_to('/etc/passwd')
+        escape = folder / 'escape'
+        if os.name == 'nt':
+            try:
+                escape.symlink_to('/etc/passwd')
+            except OSError:
+                make_dir_link(escape, self.base)
+        else:
+            escape.symlink_to('/etc/passwd')
         before = self.snapshot()
         self.run_sync(code=1)
         self.assertEqual(before, self.snapshot())
 
     def test_symlink_named_like_an_ignored_directory_is_rejected(self):
         folder = self.skill()
-        (folder / '__pycache__').symlink_to('resources')
+        make_dir_link(folder / '__pycache__', folder / 'resources')
         self.run_sync(code=1)
 
 

@@ -20,7 +20,7 @@ class PruningCommands(unittest.TestCase):
     def restore(self, folder, dry=False, code=0):
         result = subprocess.run(['just', '--justfile', str(self.root / 'justfile'),
                                  'sync-dry-run' if dry else 'sync', '--restore', str(folder)],
-                                cwd=self.root, env=self.env, text=True, capture_output=True)
+                                cwd=self.root, env=self.env, text=True, encoding='utf-8', errors='replace', capture_output=True)
         self.assertEqual(result.returncode, code, result.stdout + result.stderr)
         return result.stdout + result.stderr
 
@@ -45,7 +45,8 @@ class PruningCommands(unittest.TestCase):
         self.assertEqual(json.loads(self.lock.read_text()), saved_lock)
         self.assertEqual((self.installed() / 'resources/data.txt').read_text(), 'Original')
         self.assertEqual((self.home / '.claude/skills/alpha').resolve(), self.installed())
-        subprocess.run([str(self.installed() / 'resources/run.sh')], check=True)
+        if os.name != 'nt':
+            subprocess.run([str(self.installed() / 'resources/run.sh')], check=True)
         before = self.snapshot()
         self.restore(folder, code=1)
         self.assertEqual(before, self.snapshot())
@@ -231,14 +232,20 @@ class PruningCommands(unittest.TestCase):
         self.skill()
         self.run_sync()
         shutil.rmtree(self.root / 'skills/alpha')
-        (self.root / 'skills/alpha').symlink_to(self.base / 'missing-source')
+        if os.name == 'nt':
+            missing = self.base / 'missing-source'
+            missing.mkdir()
+            test_sync.make_dir_link(self.root / 'skills/alpha', missing)
+            missing.rmdir()
+        else:
+            (self.root / 'skills/alpha').symlink_to(self.base / 'missing-source')
         before = self.snapshot()
         self.run_sync(code=2)
         self.assertEqual(before, self.snapshot())
         (self.root / 'skills/alpha').unlink()
         external = self.base / 'external'
         external.mkdir()
-        (self.state.parent / 'recovery').symlink_to(external)
+        test_sync.make_dir_link(self.state.parent / 'recovery', external)
         before = self.snapshot()
         self.run_sync(code=1)
         self.assertEqual(before, self.snapshot())

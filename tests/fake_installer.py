@@ -5,6 +5,9 @@ from pathlib import Path
 import shutil
 import sys
 
+if os.name == 'nt':
+    import _winapi
+
 EXCLUDED_DIRS = {'.git', '__pycache__', '__pypackages__'}
 EXCLUDED_ANY = {'metadata.json'}
 
@@ -31,11 +34,14 @@ for name in names:
     shutil.copytree(source, destination, ignore=skip_like_skills_1_7_0)
     link = home / '.claude/skills' / name
     link.parent.mkdir(parents=True, exist_ok=True)
-    link.symlink_to(os.path.relpath(destination, link.parent))
+    if os.name == 'nt':
+        _winapi.CreateJunction(str(destination.resolve()), str(link))
+    else:
+        link.symlink_to(os.path.relpath(destination, link.parent))
     if os.environ.get('TEST_INSTALLER_FAILURE') == 'partial':
         sys.exit(17)
     if os.environ.get('TEST_INSTALLER_FAILURE') == 'verification':
-        (destination / 'SKILL.md').write_text('corrupt output')
+        (destination / 'SKILL.md').write_text('corrupt output', encoding='utf-8')
     if os.environ.get('TEST_INSTALLER_FAILURE') == 'link':
         link.unlink()
 
@@ -47,4 +53,4 @@ if lock_mode:
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     lock_path.write_text(json.dumps({'version': 3, 'skills': {
         name: {'sourceType': 'local', 'source': source, 'sourceUrl': source}
-        for name in names}}))
+        for name in names}}), encoding='utf-8')

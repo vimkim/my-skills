@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Reconcile collection skills through the skills CLI; Python standard library only."""
 import argparse
+import contextlib
 import copy
-import fcntl
 import hashlib
 import json
 import os
@@ -13,13 +13,24 @@ import subprocess
 import sys
 import tempfile
 
+if os.name == 'nt':
+    import _winapi
+    import ctypes
+else:
+    import fcntl
+
 
 class SyncError(Exception):
     pass
 
 
 def command(argv, **kwargs):
-    result = subprocess.run(argv, text=True, capture_output=True, **kwargs)
+    if os.name == 'nt' and argv:
+        env = kwargs.get('env')
+        resolved = shutil.which(argv[0], path=env.get('PATH') if env else None)
+        if resolved:
+            argv = [resolved, *argv[1:]]
+    result = subprocess.run(argv, text=True, encoding='utf-8', errors='replace', capture_output=True, **kwargs)
     if result.returncode:
         raise SyncError(f"command failed ({result.returncode}): {argv!r}\n{result.stderr or result.stdout}")
     return result.stdout
@@ -29,7 +40,7 @@ def load_json(path, default):
     if not path.exists():
         return copy.deepcopy(default)
     try:
-        value = json.loads(path.read_text())
+        value = json.loads(path.read_text(encoding='utf-8'))
     except (ValueError, OSError) as exc:
         raise SyncError(f"invalid JSON {path}: {exc}") from exc
     if not isinstance(value, dict):
@@ -52,17 +63,33 @@ def config_for(root, path=None):
 INSTALLER_IGNORED_DIRS = frozenset({'__pycache__'})
 
 
+def is_link(path):
+    return path.is_symlink() or (hasattr(path, 'is_junction') and path.is_junction())
+
+
+def strip_win_prefix(target):
+    return target[4:] if os.name == 'nt' and target.startswith('\\\\?\\') else target
+
+
+def create_dir_link(link_path, target_dir):
+    link_path.parent.mkdir(parents=True, exist_ok=True)
+    if os.name == 'nt':
+        _winapi.CreateJunction(str(target_dir.resolve()), str(link_path))
+    else:
+        link_path.symlink_to(os.path.relpath(target_dir, link_path.parent))
+
+
 def digest_tree(root):
     """Hash names, executable bits and bytes; reject ambiguous/special resources."""
-    if root.is_symlink() or not root.is_dir():
+    if is_link(root) or not root.is_dir():
         raise SyncError(f"not a regular skill directory: {root}")
     digest = hashlib.sha256()
     for directory, dirs, files in os.walk(root, onerror=lambda exc: (_ for _ in ()).throw(exc)):
         dirs[:] = [name for name in dirs
-                   if name not in INSTALLER_IGNORED_DIRS or (Path(directory) / name).is_symlink()]
+                   if name not in INSTALLER_IGNORED_DIRS or is_link(Path(directory) / name)]
         for name in sorted(dirs + files):
             p = Path(directory) / name
-            if p.is_symlink() or not (p.is_file() or p.is_dir()):
+            if is_link(p) or not (p.is_file() or p.is_dir()):
                 raise SyncError(f"unsupported symlink or special resource: {p}")
         dirs.sort()
         for name in dirs:
@@ -89,7 +116,7 @@ def scan_collection(root, cfg=None):
     if relative.is_absolute() or '..' in relative.parts:
         raise SyncError('skill_root must stay inside the collection')
     source = root / relative
-    if not source.is_dir() or source.is_symlink():
+    if not source.is_dir() or is_link(source):
         raise SyncError(f"missing or unsafe skill container: {source}")
     result = {}
     # os.scandir and explicit reads propagate scan errors rather than treating them as deletion.
@@ -103,7 +130,7 @@ def scan_collection(root, cfg=None):
             continue
         if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', directory.name):
             raise SyncError(f"unsafe skill name: {directory.name}")
-        text = skill.read_text()
+        text = skill.read_text(encoding='utf-8')
         front = re.match(r'\A---\r?\n(.*?)\r?\n---(?:\r?\n|$)', text, re.S)
         if not front:
             raise SyncError(f"missing frontmatter: {skill}")
@@ -159,7 +186,7 @@ def installation_digest(name, paths):
         return None
     digest = digest_tree(canonical)
     if os.path.lexists(claude):
-        if not claude.is_symlink() or claude.resolve() != canonical.resolve():
+        if not is_link(claude) or claude.resolve() != canonical.resolve():
             raise SyncError('Claude installation is not the verified universal link')
     else:
         raise SyncError('Claude installation is missing')
@@ -192,13 +219,28 @@ def inspect_skill(name, skill, cfg, root, paths, state, lock):
 
 def isolated_env(home):
     env = dict(os.environ)
+    real_home = Path.home()
+    if os.name == 'nt' and env.get('LOCALAPPDATA'):
+        default_mise_data = Path(env['LOCALAPPDATA']) / 'mise'
+    else:
+        default_mise_data = Path(env.get('XDG_DATA_HOME', str(real_home / '.local/share'))) / 'mise'
+    default_mise_config = Path(env.get('XDG_CONFIG_HOME', str(real_home / '.config'))) / 'mise'
+    env.setdefault('MISE_DATA_DIR', str(default_mise_data))
+    env.setdefault('MISE_CONFIG_DIR', str(default_mise_config))
     for key, relative in {'HOME': '.', 'CODEX_HOME': '.codex', 'CLAUDE_CONFIG_DIR': '.claude',
                           'XDG_CONFIG_HOME': '.config', 'XDG_CACHE_HOME': '.cache',
                           'XDG_DATA_HOME': '.local/share', 'XDG_STATE_HOME': '.local/state',
                           'npm_config_cache': '.npm', 'TMPDIR': 'tmp'}.items():
         env[key] = str(home / relative)
     (home / 'tmp').mkdir(parents=True, exist_ok=True)
-    env.update(DISABLE_TELEMETRY='1', DO_NOT_TRACK='1', CI='1', GIT_CONFIG_GLOBAL='/dev/null', GIT_CONFIG_NOSYSTEM='1')
+    if os.name == 'nt':
+        env['USERPROFILE'] = str(home)
+        env['TEMP'] = str(home / 'tmp')
+        env['TMP'] = str(home / 'tmp')
+        if home.drive:
+            env['HOMEDRIVE'] = home.drive
+            env['HOMEPATH'] = str(home)[len(home.drive):]
+    env.update(DISABLE_TELEMETRY='1', DO_NOT_TRACK='1', CI='1', GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
     return env
 
 
@@ -253,7 +295,7 @@ def warn_native_local_ownership(root, names, stage, env):
 
 
 def remove_path(path):
-    if path.is_symlink() or path.is_file():
+    if is_link(path) or path.is_file():
         path.unlink()
     elif path.exists():
         shutil.rmtree(path)
@@ -261,8 +303,13 @@ def remove_path(path):
 
 def copy_path(source, destination):
     destination.parent.mkdir(parents=True, exist_ok=True)
-    if source.is_symlink():
-        destination.symlink_to(os.readlink(source))
+    if hasattr(source, 'is_junction') and source.is_junction():
+        _winapi.CreateJunction(strip_win_prefix(os.readlink(source)), str(destination))
+    elif source.is_symlink():
+        if os.name == 'nt':
+            destination.symlink_to(os.readlink(source), target_is_directory=source.is_dir())
+        else:
+            destination.symlink_to(os.readlink(source))
     elif source.is_dir():
         shutil.copytree(source, destination)
     else:
@@ -272,7 +319,7 @@ def copy_path(source, destination):
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + '.new')
-    temporary.write_text(json.dumps(data, indent=2, sort_keys=True) + '\n')
+    temporary.write_text(json.dumps(data, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     os.replace(temporary, path)
 
 
@@ -295,8 +342,7 @@ def promote(names, stage_paths, paths, new_state, new_lock, removals=()):
                     if key == 'store':
                         copy_path(stage_paths[key] / name, target)
                     else:
-                        target.parent.mkdir(parents=True, exist_ok=True)
-                        target.symlink_to(os.path.relpath(paths['store'] / name, target.parent))
+                        create_dir_link(target, paths['store'] / name)
             for name in removals:
                 for key in ('claude', 'store'):
                     remove_path(paths[key] / name)
@@ -415,7 +461,7 @@ def prune_plan(root, cfg, skills, paths, state, lock, peers, errors):
 
 def recovery_snapshot(names, paths, state, lock):
     parent = paths['state'].parent / 'recovery'
-    if any(p.is_symlink() for p in [parent, *parent.parents]):
+    if any(is_link(p) for p in [parent, *parent.parents]):
         raise SyncError(f'unsafe symlink in recovery path: {parent}')
     parent.mkdir(parents=True, exist_ok=True)
     folder = Path(tempfile.mkdtemp(prefix='removed-', dir=parent))
@@ -436,7 +482,7 @@ def recovery_snapshot(names, paths, state, lock):
 
 def read_managed_state(paths):
     for path in paths.values():
-        if any(parent.is_symlink() for parent in [path, *path.parents]):
+        if any(is_link(parent) for parent in [path, *path.parents]):
             raise SyncError(f'unsafe symlink in managed path: {path}')
     state = load_json(paths['state'], {'version': 1, 'skills': {}})
     validate_state(state)
@@ -534,6 +580,44 @@ def run_sync(args):
     return result
 
 
+@contextlib.contextmanager
+def home_lock(home):
+    if os.name == 'nt':
+        kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
+        kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+        kernel32.CreateMutexW.restype = ctypes.c_void_p
+        kernel32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        kernel32.WaitForSingleObject.restype = ctypes.c_uint32
+        kernel32.ReleaseMutex.argtypes = [ctypes.c_void_p]
+        kernel32.ReleaseMutex.restype = ctypes.c_bool
+        kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+        kernel32.CloseHandle.restype = ctypes.c_bool
+        mutex_name = 'Local\\skill-collections-sync-' + hashlib.sha256(str(home.resolve()).lower().encode('utf-8')).hexdigest()
+        handle = kernel32.CreateMutexW(None, False, mutex_name)
+        if not handle:
+            raise OSError(ctypes.get_last_error(), 'CreateMutexW failed')
+        acquired = False
+        try:
+            status = kernel32.WaitForSingleObject(handle, 0xFFFFFFFF)
+            if status not in (0, 0x80):
+                raise OSError(ctypes.get_last_error(), f'WaitForSingleObject failed ({status})')
+            acquired = True
+            yield
+        finally:
+            if acquired:
+                kernel32.ReleaseMutex(handle)
+            kernel32.CloseHandle(handle)
+    else:
+        # An advisory lock on the existing home directory serializes cooperating
+        # collection syncs without creating a file (including during dry runs).
+        home_fd = os.open(home, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            fcntl.flock(home_fd, fcntl.LOCK_EX)
+            yield
+        finally:
+            os.close(home_fd)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--collection', type=Path, default=Path(__file__).resolve().parents[1])
@@ -542,14 +626,8 @@ def main():
     parser.add_argument('--restore', type=Path, help='restore a reported recovery directory without overwriting any skill')
     args = parser.parse_args()
     try:
-        # An advisory lock on the existing home directory serializes cooperating
-        # collection syncs without creating a file (including during dry runs).
-        home_fd = os.open(Path.home(), os.O_RDONLY | os.O_DIRECTORY)
-        try:
-            fcntl.flock(home_fd, fcntl.LOCK_EX)
+        with home_lock(Path.home()):
             return run_sync(args)
-        finally:
-            os.close(home_fd)
     except (SyncError, OSError, ValueError, TypeError) as exc:
         print(f'error: {exc}', file=sys.stderr)
         return 1
