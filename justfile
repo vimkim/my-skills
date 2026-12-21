@@ -1,4 +1,4 @@
-set windows-shell := ["cmd.exe", "/c"]
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command"]
 
 python := env_var_or_default("SKILLS_SYNC_PYTHON", if os_family() == "windows" { "python" } else { "python3" })
 
@@ -10,7 +10,7 @@ sync *args:
 # Reconcile this source checkout; Git refresh is a separate operation.
 [windows]
 sync *args:
-    call "{{python}}" "{{justfile_directory()}}/scripts/sync_skills.py" --collection "{{justfile_directory()}}" {{args}}
+    & "{{python}}" "{{justfile_directory()}}/scripts/sync_skills.py" --collection "{{justfile_directory()}}" {{args}}; exit $LASTEXITCODE
 
 [unix]
 sync-dry-run *args:
@@ -18,11 +18,17 @@ sync-dry-run *args:
 
 [windows]
 sync-dry-run *args:
-    call "{{python}}" "{{justfile_directory()}}/scripts/sync_skills.py" --collection "{{justfile_directory()}}" --dry-run {{args}}
+    & "{{python}}" "{{justfile_directory()}}/scripts/sync_skills.py" --collection "{{justfile_directory()}}" --dry-run {{args}}; exit $LASTEXITCODE
 
 # List global skills available to the two intended agents.
+[unix]
 list:
     npx --yes skills@1.7.0 list --global --agent claude-code --agent codex
+
+# List global skills available to the two intended agents.
+[windows]
+list:
+    npx --yes skills@1.7.0 list --global --agent claude-code --agent codex; exit $LASTEXITCODE
 
 # Explicit user removal; applies to these agents, regardless of collection ownership.
 [unix]
@@ -32,7 +38,7 @@ remove name:
 # Explicit user removal; applies to these agents, regardless of collection ownership.
 [windows]
 remove name:
-    call npx --yes skills@1.7.0 remove "{{name}}" --global --agent claude-code codex --yes
+    npx --yes skills@1.7.0 remove "{{name}}" --global --agent claude-code codex --yes; exit $LASTEXITCODE
 
 [unix]
 test:
@@ -40,4 +46,4 @@ test:
 
 [windows]
 test:
-    call "{{python}}" -m unittest discover -s tests -v
+    & "{{python}}" -m unittest discover -s tests -v; exit $LASTEXITCODE

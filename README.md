@@ -98,7 +98,7 @@ The repeatable isolated check is documented in
 
 ## Local sync requirements and commands
 
-Linux or Windows, Python **3.12+**, Git, just, and Node **22.20+** with npm/npx are required. Python uses only its standard library; no virtual environment is needed. The installer is pinned to `skills@1.7.0`. Tests ran on Python 3.12 and 3.14.6; the real installer smoke used Node 25.8.0. Set `SKILLS_SYNC_PYTHON` to select a different Python executable. On Windows, `justfile` uses `cmd.exe` (no `sh` required), defaults to `python` (`python3` on Unix), and uses NTFS directory junctions for Claude Code links (matching `skills@1.7.0` without requiring Administrator privileges or Developer Mode).
+Linux or Windows, Python **3.12+**, Git, just, and Node **22.20+** with npm/npx are required. Python uses only its standard library; no virtual environment is needed. The installer is pinned to `skills@1.7.0`. Tests ran on Python 3.12 and 3.14.6; the real installer smoke used Node 25.8.0. Set `SKILLS_SYNC_PYTHON` to select a different Python executable. On Windows, `justfile` uses `powershell.exe` (no `sh` required), defaults to `python` (`python3` on Unix), and uses NTFS directory junctions for Claude Code links (matching `skills@1.7.0` without requiring Administrator privileges or Developer Mode).
 
 ```sh
 just sync-dry-run

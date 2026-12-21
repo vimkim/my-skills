@@ -1,6 +1,7 @@
 """Keep the migrated resource inventory reproducible against original provenance."""
 import hashlib
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -37,6 +38,13 @@ class MigrationInventory(unittest.TestCase):
     def expected_files(self):
         manifest = json.loads((self.repo / 'docs/migration-provenance.json').read_text())
         return manifest['files']
+
+    def set_executable(self, name, executable):
+        path = self.repo / name
+        path.chmod(0o755 if executable else 0o644)
+        if os.name == 'nt':
+            self.git('add', '--', name)
+            self.git('update-index', '--chmod=+x' if executable else '--chmod=-x', '--', name)
 
     def git(self, *args):
         try:
@@ -75,10 +83,19 @@ class MigrationInventory(unittest.TestCase):
         actual = {p.relative_to(self.repo).as_posix(): p for root in self.skill_roots
                   for p in (self.repo / current_path(root)).rglob('*') if p.is_file()}
         self.assertEqual(set(actual), set(expected), 'Current resource inventory')
+        if os.name == 'nt':
+            records = self.git('ls-files', '-sz', '--',
+                               *(current_path(root) for root in self.skill_roots))
+            index_modes = {}
+            for record in filter(None, records.split(b'\0')):
+                metadata, name = record.split(b'\t', 1)
+                index_modes[name.decode()] = metadata.decode().split()[0]
         for name, entry in expected.items():
             with self.subTest(resource=name):
-                self.assertEqual(bool(actual[name].stat().st_mode & 0o111), entry['executable'],
-                                 f'{name}: executable')
+                is_exec = (index_modes.get(name) == '100755'
+                           if os.name == 'nt'
+                           else bool(actual[name].stat().st_mode & 0o111))
+                self.assertEqual(is_exec, entry['executable'], f'{name}: executable')
 
 
 class MigrationInventoryRegressions(unittest.TestCase):
@@ -98,7 +115,7 @@ class MigrationInventoryRegressions(unittest.TestCase):
             path = self.repo / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
-            path.chmod(0o755 if executable else 0o644)
+            self.set_executable(name, executable)
             self.manifest['files'][name] = {
                 'sha256': hashlib.sha256(content).hexdigest(),
                 'executable': executable,
@@ -106,6 +123,13 @@ class MigrationInventoryRegressions(unittest.TestCase):
         (self.repo / 'docs').mkdir()
         self.write_manifest()
         self.original_revision = self.commit()
+
+    def set_executable(self, name, executable):
+        path = self.repo / name
+        path.chmod(0o755 if executable else 0o644)
+        if os.name == 'nt':
+            self.git('add', '--', name)
+            self.git('update-index', '--chmod=+x' if executable else '--chmod=-x', '--', name)
 
     def git(self, *args):
         return subprocess.check_output([
@@ -174,12 +198,12 @@ class MigrationInventoryRegressions(unittest.TestCase):
         self.assert_rejected(self.run_inventory(revision=self.commit()), 'inventory')
         content, executable = self.resources['skills/example/scripts/check.py']
         script.write_bytes(content)
-        script.chmod(0o755 if executable else 0o644)
+        self.set_executable('skills/example/scripts/check.py', executable)
         (self.repo / 'skills/example/extra.txt').write_bytes(b'Unexpected resource\n')
         self.assert_rejected(self.run_inventory(revision=self.commit()), 'inventory')
 
     def test_changed_historical_executable_bit_is_rejected(self):
-        (self.repo / 'skills/example/scripts/check.py').chmod(0o644)
+        self.set_executable('skills/example/scripts/check.py', False)
         self.assert_rejected(self.run_inventory(revision=self.commit()), 'executable')
 
     def test_missing_or_extra_current_resource_is_rejected(self):
@@ -189,18 +213,17 @@ class MigrationInventoryRegressions(unittest.TestCase):
         self.assert_rejected(self.run_inventory(method), 'inventory')
         content, executable = self.resources['skills/example/scripts/check.py']
         script.write_bytes(content)
-        script.chmod(0o755 if executable else 0o644)
+        self.set_executable('skills/example/scripts/check.py', executable)
         (self.repo / 'skills/example/extra.txt').write_bytes(b'Unexpected resource\n')
         self.assert_rejected(self.run_inventory(method), 'inventory')
 
     def test_changed_current_executable_bit_is_rejected(self):
         for name, (_, executable) in self.resources.items():
             with self.subTest(resource=name):
-                path = self.repo / name
-                path.chmod(0o644 if executable else 0o755)
+                self.set_executable(name, not executable)
                 self.assert_rejected(
                     self.run_inventory('test_current_files_and_executable_bits'), 'executable')
-                path.chmod(0o755 if executable else 0o644)
+                self.set_executable(name, executable)
 
     def test_shallow_checkout_reports_missing_import_history(self):
         (self.repo / 'skills/example/SKILL.md').write_bytes(b'Maintained instructions\n')

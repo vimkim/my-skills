@@ -93,10 +93,13 @@ class SyncCommands(unittest.TestCase):
 
     def snapshot(self):
         entries = {}
+        ignored = self.home / 'AppData' if os.name == 'nt' else None
         for directory, dirs, files in os.walk(self.base, followlinks=False):
             kept_dirs = []
             for name in dirs:
                 p = Path(directory) / name
+                if p == ignored:
+                    continue
                 rel = str(p.relative_to(self.base))
                 if is_link(p):
                     entries[rel] = ('link', os.readlink(p))
