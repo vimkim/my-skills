@@ -7,6 +7,7 @@ This repository is a **source collection**: edit skills here. Installed skills a
 | Invocation name | Purpose | Additional requirements |
 |---|---|---|
 | `gh-pr-comments-all` | Fetch all three GitHub PR comment streams | Authenticated `gh`, `jq`, Bash and standard shell tools |
+| `my-repo-find` | Discover, verify, and compare OSS repos and frameworks across GitHub, GitLab, Codeberg, curated lists, `ecosyste.ms`, and `deps.dev` | Python 3, authenticated `gh` for GitHub search; network access for GitLab, Codeberg, `ecosyste.ms`, and `deps.dev` APIs; optional `githits` |
 | `handoff-implement-spec` | Prepare a handoff for one fresh implementation agent per ticket | Matt Pocock's `implement-spec`, `tdd`, and `code-review`, plus `track-work` and a receiving harness with independent agent contexts and worktrees |
 | `just-daemonize` | Make project service installation and operation reproducible through just | `just`, the project's runtime dependencies, and one process manager suited to the target host |
 | `my-just-preference` | Create or refine project justfiles with zero-arg `just --choose` recipes and remote-reachable `serve` defaults | `just` |
