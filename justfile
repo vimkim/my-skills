@@ -47,3 +47,8 @@ test:
 [windows]
 test:
     & "{{python}}" -m unittest discover -s tests -v; exit $LASTEXITCODE
+
+# Regenerate light and dark README diagrams with Archify (override with ARCHIFY=/path/to/archify).
+[unix]
+readme-diagrams:
+    "{{justfile_directory()}}/scripts/build_readme_diagrams.sh"

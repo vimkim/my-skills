@@ -1,0 +1,181 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "How my-skills sync works",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "how-it-works.html",
+    "repository": {
+      "url": "https://github.com/vimkim/my-skills.git",
+      "provider": "github",
+      "revision": "27ec40a68753ac4f3722e44d44330c45f1bdfc8d"
+    },
+    "legend": {
+      "entries": {
+        "external": { "label": "Source files" },
+        "frontend": { "label": "CLI entry" },
+        "backend": { "label": "Sync engine" },
+        "security": { "label": "Guard & backup" },
+        "database": { "label": "Local store" }
+      }
+    }
+  },
+  "lanes": [
+    { "id": "source", "label": "Source & Entry" },
+    { "id": "engine", "label": "Sync Engine (sync_skills.py)" },
+    { "id": "safety", "label": "Safety & Recovery", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "intake", "label": "1. Scan & Inspect", "fromCol": 0, "toCol": 1 },
+    { "id": "verify", "label": "2. Stage, Guard & Backup", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "commit", "label": "3. Live Store", "fromCol": 4, "toCol": 4, "variant": "dashed" }
+  ],
+  "mainPath": [
+    "source_tree",
+    "just_entry",
+    "scan_inspect",
+    "stage_verify",
+    "promote",
+    "agent_store"
+  ],
+  "nodes": [
+    {
+      "id": "source_tree",
+      "lane": "source",
+      "col": 0,
+      "type": "external",
+      "label": "Source Skills",
+      "sublabel": "skills/<name>/SKILL.md",
+      "sources": [
+        { "path": "skills" },
+        { "path": "collection-sync.json", "line": 1, "end_line": 36 }
+      ]
+    },
+    {
+      "id": "just_entry",
+      "lane": "source",
+      "col": 1,
+      "type": "frontend",
+      "label": "just sync",
+      "sublabel": "or --dry-run / --restore",
+      "sources": [
+        { "path": "justfile", "line": 5, "end_line": 19 },
+        { "path": "scripts/sync_skills.py", "line": 621, "end_line": 637 }
+      ]
+    },
+    {
+      "id": "scan_inspect",
+      "lane": "engine",
+      "col": 1,
+      "type": "backend",
+      "label": "Scan & Inspect",
+      "sublabel": "digests + peer evidence",
+      "sources": [
+        { "path": "scripts/sync_skills.py", "line": 108, "end_line": 142 },
+        { "path": "scripts/sync_skills.py", "line": 365, "end_line": 424 }
+      ]
+    },
+    {
+      "id": "stage_verify",
+      "lane": "engine",
+      "col": 2,
+      "type": "backend",
+      "label": "Stage & Verify",
+      "sublabel": "skills@1.7.0 in temp home",
+      "sources": [
+        { "path": "scripts/sync_skills.py", "line": 256, "end_line": 265 },
+        { "path": "scripts/sync_skills.py", "line": 556, "end_line": 570 }
+      ]
+    },
+    {
+      "id": "promote",
+      "lane": "engine",
+      "col": 3,
+      "type": "backend",
+      "label": "Atomic Promote",
+      "sublabel": "rollback on I/O failure",
+      "sources": [
+        { "path": "scripts/sync_skills.py", "line": 326, "end_line": 356 },
+        { "path": "scripts/sync_skills.py", "line": 571, "end_line": 580 }
+      ]
+    },
+    {
+      "id": "agent_store",
+      "lane": "engine",
+      "col": 4,
+      "type": "database",
+      "label": "Agent Stores",
+      "sublabel": "~/.agents + ~/.claude links",
+      "sources": [
+        { "path": "scripts/sync_skills.py", "line": 145, "end_line": 151 },
+        { "path": "scripts/sync_skills.py", "line": 339, "end_line": 348 }
+      ]
+    },
+    {
+      "id": "conflict_skip",
+      "lane": "safety",
+      "col": 2,
+      "type": "security",
+      "label": "Skip Conflicts",
+      "sublabel": "edited / manual / exit 2",
+      "sources": [
+        { "path": "scripts/sync_skills.py", "line": 196, "end_line": 217 },
+        { "path": "scripts/sync_skills.py", "line": 537, "end_line": 553 }
+      ]
+    },
+    {
+      "id": "recovery_backup",
+      "lane": "safety",
+      "col": 3,
+      "type": "security",
+      "label": "Recovery Snapshot",
+      "sublabel": "backup before prune",
+      "sources": [
+        { "path": "scripts/sync_skills.py", "line": 427, "end_line": 480 },
+        { "path": "scripts/sync_skills.py", "line": 495, "end_line": 521 }
+      ]
+    },
+    {
+      "id": "state_store",
+      "lane": "safety",
+      "col": 4,
+      "type": "database",
+      "label": "Ownership State",
+      "sublabel": "state.json + skill-lock",
+      "sources": [
+        { "path": "scripts/sync_skills.py", "line": 154, "end_line": 162 },
+        { "path": "scripts/sync_skills.py", "line": 483, "end_line": 492 }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "source-to-just", "from": "source_tree", "to": "just_entry", "label": "skills/", "variant": "default" },
+    { "id": "just-to-scan", "from": "just_entry", "to": "scan_inspect", "label": "flock home", "variant": "emphasis" },
+    { "id": "scan-to-stage", "from": "scan_inspect", "to": "stage_verify", "label": "eligible skills", "variant": "emphasis" },
+    { "id": "scan-to-conflict", "from": "scan_inspect", "to": "conflict_skip", "label": "edited or untracked", "variant": "security", "role": "error" },
+    { "id": "stage-to-promote", "from": "stage_verify", "to": "promote", "label": "bytes + links match", "variant": "emphasis" },
+    { "id": "stage-to-recovery", "from": "stage_verify", "to": "recovery_backup", "label": "obsolete owned", "variant": "security", "role": "branch" },
+    { "id": "recovery-to-promote", "from": "recovery_backup", "to": "promote", "label": "manifest saved", "variant": "dashed", "role": "branch" },
+    { "id": "promote-to-agents", "from": "promote", "to": "agent_store", "label": "copy + symlink", "variant": "emphasis" },
+    { "id": "promote-to-state", "from": "promote", "to": "state_store", "label": "write state.json", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "GitHub Direct Install",
+      "items": [
+        "npx skills@1.7.0 add vimkim/my-skills installs with no local clone",
+        "Writes canonical files to ~/.agents/skills and links ~/.claude/skills"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Fail-Closed Guards",
+      "items": [
+        "Skips pruning whenever any conflict or missing peer occurs (exit 2)",
+        "Restores pruned skills with just sync --restore <recovery-dir>"
+      ]
+    }
+  ]
+}

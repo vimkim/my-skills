@@ -1,2 +1,6 @@
 /scripts/__pycache__/
 /tests/__pycache__/
+assets/readme/source/*.finalize*.json
+assets/readme/source/*.delivery.json
+.archify/
+
