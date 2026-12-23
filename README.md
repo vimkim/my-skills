@@ -2,13 +2,13 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/readme/hero-light.svg">
-    <img src="./assets/readme/hero-light.svg" width="100%" alt="my-skills: 22 general-purpose agent skills for Claude Code and Codex">
+    <img src="./assets/readme/hero-light.svg" width="100%" alt="my-skills: 23 general-purpose agent skills for Claude Code and Codex">
   </picture>
 </p>
 
 <p align="center"><strong>English</strong> · <a href="./README.ko.md">한국어</a></p>
 
-`vimkim/my-skills` is the editable source collection for 22 general-purpose agent skills shared across Claude Code and Codex. Each skill lives under `skills/<name>/` with a `SKILL.md` file and its supporting resources, and installs directly from GitHub or syncs safely from a local checkout.
+`vimkim/my-skills` is the editable source collection for 23 general-purpose agent skills shared across Claude Code and Codex. Each skill lives under `skills/<name>/` with a `SKILL.md` file and its supporting resources, and installs directly from GitHub or syncs safely from a local checkout.
 
 ## How it works
 
@@ -53,6 +53,7 @@ Remote installation requires Git and Node **22.20+** (no local clone, Python, or
 | `serve-docs` | Return direct HTTPS viewing links after creating readable documents | Access to the persistent docserve server on dev2 |
 | `slidev-unslop` | Build or rework editorial Slidev decks with text export, lint, and PDF export | Node.js 22+, `@slidev/cli`, Playwright/Chromium, `pdf-lib`, optional `just` |
 | `my-repo-find` | Search, inspect, and compare OSS repos across GitHub, GitLab, Codeberg, and package registries | Python 3, authenticated `gh`, network access; optional `githits` |
+| `repo-wiki` | Generate, incrementally update, and validate CodeWiki v2.0 architecture wikis | Python 3.12+, `uv`, `codewiki`, `docserve-check` (optional `claude`) |
 
 ### Project setup and conventions
 

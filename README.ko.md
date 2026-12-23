@@ -2,13 +2,13 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/readme/hero-light.svg">
-    <img src="./assets/readme/hero-light.svg" width="100%" alt="my-skills: Claude Code와 Codex용 범용 에이전트 스킬 22종">
+    <img src="./assets/readme/hero-light.svg" width="100%" alt="my-skills: Claude Code와 Codex용 범용 에이전트 스킬 23종">
   </picture>
 </p>
 
 <p align="center"><a href="./README.md">English</a> · <strong>한국어</strong></p>
 
-`vimkim/my-skills`는 Claude Code와 Codex에서 함께 쓰는 범용 에이전트 스킬 22종을 관리하는 저장소입니다. 각 스킬은 `skills/<name>/` 아래에 `SKILL.md`와 실행 자원을 두며, GitHub에서 바로 설치하거나 로컬 체크아웃에서 안전하게 동기화할 수 있습니다.
+`vimkim/my-skills`는 Claude Code와 Codex에서 함께 쓰는 범용 에이전트 스킬 23종을 관리하는 저장소입니다. 각 스킬은 `skills/<name>/` 아래에 `SKILL.md`와 실행 자원을 두며, GitHub에서 바로 설치하거나 로컬 체크아웃에서 안전하게 동기화할 수 있습니다.
 
 ## 동작 방식
 
@@ -53,6 +53,7 @@ npx --yes skills@1.7.0 add vimkim/my-skills --global --skill vimkim-mode --agent
 | `serve-docs` | 사람이 읽을 문서를 만든 뒤 dev2 HTTPS 열람 링크 안내 | dev2의 상시 실행 docserve 서버 접근 권한 |
 | `slidev-unslop` | 편집형 Slidev 발표 자료 구성, 텍스트 추출, 린트 및 PDF 내보내기 | Node.js 22+, `@slidev/cli`, Playwright/Chromium, `pdf-lib`, 선택적 `just` |
 | `my-repo-find` | GitHub, GitLab, Codeberg, 패키지 레지스트리에서 오픈소스 저장소 탐색·비교 | Python 3, 인증된 `gh`, 네트워크 접근 (선택: `githits`) |
+| `repo-wiki` | CodeWiki v2.0 아키텍처 위키 생성, 증분 갱신 및 검증 | Python 3.12+, `uv`, `codewiki`, `docserve-check` (선택: `claude`) |
 
 ### 프로젝트 설정 및 규칙
 
