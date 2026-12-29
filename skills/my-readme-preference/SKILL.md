@@ -83,6 +83,7 @@ Generate the verified HTML and export static light/dark SVGs (replace `<archify>
    node <archify>/bin/export-svg.mjs <temp-dir>/how-it-works.html assets/readme/how-it-works-light.svg light
    node <archify>/bin/export-svg.mjs <temp-dir>/how-it-works.html assets/readme/how-it-works-dark.svg dark
    ```
+   - On Windows (PowerShell 5.1+), set `$env:ARCHIFY_CHROME` to an installed Chrome, Edge, or Playwright Chromium binary (for example `C:\Program Files\Google\Chrome\Application\chrome.exe`) if Archify does not detect Chrome automatically, and clear existing SVGs with `Remove-Item -LiteralPath assets\readme\how-it-works-light.svg,assets\readme\how-it-works-dark.svg -ErrorAction SilentlyContinue` before running `export-svg.mjs`.
 3. Clean up `<temp-dir>` and any temporary `.archify/` work directory once both SVGs are exported.
 
 Embed the pair via `<picture>` in the `How it works` section of both `README.md` and `README.ko.md`, paired with the 2–3 sentence flow summary.
@@ -100,9 +101,9 @@ Run structural checks before visual review:
 - Verify every SVG has `viewBox`, `<title>`, and `<desc>`, and omits `<script>`, `<foreignObject>`, external stylesheets, and remote image URLs.
 - Verify SVG `font-family` attributes use cross-platform system stacks from `references/svg-and-theme.md` (no macOS-only monospace stack missing `Cascadia Mono` / `Consolas`).
 
-Run visual checks with headless Playwright (pass `executable_path` of a cached `~/.cache/ms-playwright/chromium_headless_shell-*` binary if Playwright's default browser is not installed):
+Run visual checks with headless Playwright (pass `executable_path` of a cached `~/.cache/ms-playwright/chromium_headless_shell-*` binary on Linux/macOS, or `%LOCALAPPDATA%\ms-playwright\chromium_headless_shell-*` / `chromium-*` on Windows, if Playwright's default browser is not installed):
 
-- Render `hero-light.svg` and `how-it-works-light.svg` on `#ffffff` and `hero-dark.svg` and `how-it-works-dark.svg` on `#0d1117` at **900px** (desktop README width) and **360px** (mobile width), then inspect the screenshots.
+- Render `hero-light.svg` and `how-it-works-light.svg` on `#ffffff` and `hero-dark.svg` and `how-it-works-dark.svg` on `#0d1117` at **900px** (desktop README width) and **360px** (mobile width), then inspect the screenshots. When rendering via `page.set_content()`, inline the SVG or use a `data:image/svg+xml;base64,...` URI (Chromium blocks `file://` image loads from `about:blank`).
 - Confirm zero clipped or overlapping text, crisp label readability at 900px, acceptable legibility at 360px, and clean contrast on both GitHub light and dark backgrounds.
 
 For a finished `vimkim/*` repository, mention once at handoff (without modifying `vimkim/vimkim`) that it can be added to the profile README via `profile-showcase`.
