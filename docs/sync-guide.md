@@ -10,6 +10,8 @@ Use `just sync` to reconcile a local `vimkim/my-skills` checkout with the global
 
 Set `SKILLS_SYNC_PYTHON` to override the Python executable. On Windows, `justfile` runs `powershell.exe` (no `sh` needed), defaults to `python`, and creates NTFS directory junctions for Claude Code links without requiring Administrator privileges or Developer Mode.
 
+Verify `node --version` and `npx --version` resolve on `PATH` before syncing. If Node is managed through `mise` or another shim manager, install the configured Node runtime first (for example `mise install node`) so the `node` and `npx` shims execute cleanly; `sync_skills.py` preserves `MISE_DATA_DIR` and `MISE_CONFIG_DIR` inside its temporary staging home.
+
 ## Commands and exit codes
 
 ```sh
@@ -85,6 +87,8 @@ Do not fabricate `state.json` entries or delete metadata merely to bypass confli
 ## Multi-collection peers, pruning, and recovery
 
 `collection-sync.json` lists configured sibling collections: `vimkim/my-skills` (`.`) and `vimkim/my-cubrid-skills` (`../my-cubrid-skills`). Topic worktrees or non-sibling checkouts can pass `just sync --config /absolute/path/config.json` with the same collection identities and absolute paths.
+
+**Standalone checkout (without `../my-cubrid-skills`)**: When only `vimkim/my-skills` is cloned on a machine, `just sync` and `just sync-dry-run` print `skipped peer evidence: vimkim/my-cubrid-skills: ...` and exit with status `2` (which `just` reports as a recipe error). This is expected: all eligible additions and updates in `my-skills` still complete normally, and only automatic pruning of obsolete skills is deferred until every configured peer is readable. Do not remove `vimkim/my-cubrid-skills` from `collection-sync.json` just to force exit code `0`; verify the result with `just sync-dry-run` (all current skills `unchanged`) and `just list`.
 
 Pruning rules:
 

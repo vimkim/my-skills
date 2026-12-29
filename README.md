@@ -98,7 +98,7 @@ just remove skill-name
 just sync --restore /absolute/path/to/recovery/removed-XXXX
 ```
 
-Local sync requires Linux or Windows, Python **3.12+** (standard library only), Git, `just`, and Node **22.20+**. `just sync` operates on your current checkout and never runs `git pull`. Exit codes are `0` for complete success, `2` when conflicts or missing peer collections skip part of the work, and `1` for configuration, scan, installer, or verification failures.
+Local sync requires Linux or Windows, Python **3.12+** (standard library only), Git, `just`, and Node **22.20+**. `just sync` operates on your current checkout and never runs `git pull`. Exit codes are `0` for complete success, `2` when conflicts or missing peer collections skip part of the work, and `1` for configuration, scan, installer, or verification failures. If `../my-cubrid-skills` is not cloned alongside this repository, `just sync` still installs and updates every skill here and exits `2` only because pruning is skipped (see [docs/sync-guide.md](docs/sync-guide.md#multi-collection-peers-pruning-and-recovery)).
 
 | Topic | Guide |
 |---|---|
@@ -119,6 +119,6 @@ python3 tests/real_smoke.py
 just readme-diagrams
 ```
 
-`just test` inspects the import commit in local Git history, so shallow clones must run `git fetch --unshallow` first.
+`just test` inspects the import commit in local Git history, so shallow clones must run `git fetch --unshallow` first. On Windows, use `python tests/real_smoke.py` when `python3` is not mapped to Python 3.12+.
 
 The migrated skills retain the source collection's **MIT** declaration; [migration provenance](docs/migration.md#provenance) records the original repository, commit history, authorship, and file fingerprints.

@@ -98,7 +98,7 @@ just remove skill-name
 just sync --restore /absolute/path/to/recovery/removed-XXXX
 ```
 
-로컬 동기화에는 Linux 또는 Windows, Python **3.12+**(표준 라이브러리만 사용), Git, `just`, Node **22.20+**가 필요합니다. `just sync`는 현재 체크아웃 파일만 반영하며 `git pull`을 대신 실행하지 않습니다. 종료 코드는 전체 성공 시 `0`, 충돌이나 다른 컬렉션 누락으로 일부 작업을 건너뛰면 `2`, 설정·스캔·설치·검증 오류 시 `1`입니다.
+로컬 동기화에는 Linux 또는 Windows, Python **3.12+**(표준 라이브러리만 사용), Git, `just`, Node **22.20+**가 필요합니다. `just sync`는 현재 체크아웃 파일만 반영하며 `git pull`을 대신 실행하지 않습니다. 종료 코드는 전체 성공 시 `0`, 충돌이나 다른 컬렉션 누락으로 일부 작업을 건너뛰면 `2`, 설정·스캔·설치·검증 오류 시 `1`입니다. `../my-cubrid-skills`를 함께 복제하지 않은 단독 체크아웃에서는 자동 삭제(pruning)만 건너뛰고 종료 코드 `2`를 반환하지만, 이 저장소의 스킬 설치·갱신은 정상 완료됩니다(자세한 내용은 [docs/sync-guide.md](docs/sync-guide.md#multi-collection-peers-pruning-and-recovery) 참고).
 
 | 주제 | 문서 |
 |---|---|
@@ -119,6 +119,6 @@ python3 tests/real_smoke.py
 just readme-diagrams
 ```
 
-`just test`는 로컬 Git 이력에서 원본 이관 커밋을 조회하므로 얕은 복제본(shallow clone)에서는 먼저 `git fetch --unshallow`를 실행해야 합니다.
+`just test`는 로컬 Git 이력에서 원본 이관 커밋을 조회하므로 얕은 복제본(shallow clone)에서는 먼저 `git fetch --unshallow`를 실행해야 합니다. Windows에서 `python3` 명령이 Python 3.12+에 연결되어 있지 않으면 `python tests/real_smoke.py`로 실행하세요.
 
 이관된 스킬은 원본 컬렉션의 **MIT** 라이선스 선언을 그대로 따릅니다. 원본 저장소, 커밋 이력, 작성자, 파일 해시는 [이관 출처 기록](docs/migration.md#provenance)에서 확인할 수 있습니다.
