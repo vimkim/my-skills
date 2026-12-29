@@ -11,7 +11,23 @@ import unittest
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/markdown-write/scripts/check_mermaid_blocks.mjs"
-NODE = shutil.which("node")
+def resolve_node():
+    candidate = shutil.which("node")
+    if not candidate:
+        return None
+    result = subprocess.run(
+        [candidate, "-p", "process.execPath"],
+        text=True,
+        capture_output=True,
+        timeout=10,
+    )
+    resolved = result.stdout.strip()
+    if result.returncode == 0 and resolved and Path(resolved).is_file():
+        return resolved
+    return candidate
+
+
+NODE = resolve_node()
 
 
 @unittest.skipUnless(NODE, "Node is required only to test the compatibility entry point")
@@ -58,7 +74,7 @@ sys.exit(int(os.environ['CHECK_EXIT_CODE']))
         with tempfile.TemporaryDirectory() as directory:
             result = subprocess.run([NODE, str(SCRIPT), "document.md"], text=True,
                                     encoding="utf-8", capture_output=True,
-                                    env={**os.environ, "PATH": directory}, timeout=5)
+                                    env={**os.environ, "PATH": directory}, timeout=10)
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
         self.assertIn("docserve-check is unavailable", result.stderr)

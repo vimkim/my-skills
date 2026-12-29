@@ -13,6 +13,15 @@ CHECK_SCRIPT = REPO / "skills" / "repo-wiki" / "scripts" / "check_wiki_mermaid.p
 
 
 def make_fake_checker(directory: Path, body: str) -> Path:
+    if os.name == "nt":
+        script = directory / "fake_docserve_check.py"
+        script.write_text(body, encoding="utf-8")
+        checker = directory / "fake-docserve-check.cmd"
+        checker.write_text(
+            f'@echo off\r\n"{sys.executable}" -B "{script}" %*\r\n',
+            encoding="utf-8",
+        )
+        return checker
     checker = directory / "fake-docserve-check"
     checker.write_text(f"#!{sys.executable}\n{body}", encoding="utf-8")
     checker.chmod(0o755)
@@ -167,9 +176,40 @@ sys.exit(0)
                 encoding="utf-8",
             )
             self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            self.assertNotIn("checker error:", proc.stdout)
             self.assertIn("stray tag line 2: <OVERVIEW>", proc.stdout)
             self.assertIn("stray tag line 4: </OVERVIEW>", proc.stdout)
             self.assertIn("stray_overview_tags=2", proc.stdout)
+
+    def test_resolves_checker_from_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            md = root / "index.md"
+            md.write_text("# Index\n", encoding="utf-8")
+            make_fake_checker(
+                root,
+                """import json, sys
+print(json.dumps({
+    "schema_version": 1,
+    "mode": "render",
+    "files": [{"path": sys.argv[2], "status": "passed", "diagrams": [], "errors": []}],
+    "errors": [],
+    "summary": {"files": 1, "diagrams": 0, "failed": 0, "exit_code": 0},
+}))
+sys.exit(0)
+""",
+            )
+            env = {**os.environ, "PATH": os.pathsep.join([str(root), os.environ.get("PATH", "")])}
+            proc = subprocess.run(
+                [sys.executable, "-B", str(CHECK_SCRIPT), str(md), "--checker", "fake-docserve-check", "--json"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                env=env,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            report = json.loads(proc.stdout)
+            self.assertTrue(report["summary"]["ok"])
 
 
 if __name__ == "__main__":

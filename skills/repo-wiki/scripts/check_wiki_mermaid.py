@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 
@@ -41,9 +43,17 @@ def find_stray_overview_tags(md_path: Path) -> list[dict[str, object]]:
     return hits
 
 
+def resolve_checker(checker: str) -> str:
+    if os.name == "nt":
+        resolved = shutil.which(checker)
+        if resolved:
+            return resolved
+    return checker
+
+
 def check_mermaid_with_docserve(md_path: Path, checker: str) -> dict[str, object]:
     """Run docserve-check mermaid --render --json on a single file and summarize failures."""
-    cmd = [checker, "mermaid", str(md_path), "--render", "--json"]
+    cmd = [resolve_checker(checker), "mermaid", str(md_path), "--render", "--json"]
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     except OSError as exc:
