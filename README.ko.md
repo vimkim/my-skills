@@ -2,13 +2,13 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/readme/hero-light.svg">
-    <img src="./assets/readme/hero-light.svg" width="100%" alt="my-skills: Claude Code와 Codex용 범용 에이전트 스킬 23종">
+    <img src="./assets/readme/hero-light.svg" width="100%" alt="my-skills: Claude Code와 Codex용 범용 에이전트 스킬 24종">
   </picture>
 </p>
 
 <p align="center"><a href="./README.md">English</a> · <strong>한국어</strong></p>
 
-`vimkim/my-skills`는 Claude Code와 Codex에서 함께 쓰는 범용 에이전트 스킬 23종을 관리하는 저장소입니다. 각 스킬은 `skills/<name>/` 아래에 `SKILL.md`와 실행 자원을 두며, GitHub에서 바로 설치하거나 로컬 체크아웃에서 안전하게 동기화할 수 있습니다.
+`vimkim/my-skills`는 Claude Code와 Codex에서 함께 쓰는 범용 에이전트 스킬 24종을 관리하는 저장소입니다. 각 스킬은 `skills/<name>/` 아래에 `SKILL.md`와 실행 자원을 두며, GitHub에서 바로 설치하거나 로컬 체크아웃에서 안전하게 동기화할 수 있습니다.
 
 ## 동작 방식
 
@@ -60,6 +60,7 @@ npx --yes skills@1.7.0 add vimkim/my-skills --global --skill vimkim-mode --agent
 | 스킬 | 하는 일 | 필요한 도구 |
 |---|---|---|
 | `just-daemonize` | `just` 레시피만으로 백그라운드 서비스를 재현 가능하게 구성 | `just`, 프로젝트 런타임 의존성, 호스트 프로세스 관리자 |
+| `gh-release` | 하이브리드 GitHub Releases(Actions + 로컬 `gh`), 간결한 `just` 레시피, 빌드 없는 원격 바이너리 설치 구성 | `just`, 인증된 `gh`, Git (선택: GitHub Actions) |
 | `my-just-preference` | `just --choose`와 원격 접속 가능한 `serve` 기본값이 담긴 간결한 justfile 작성 | `just` |
 | `my-site-preference` | 라이트 기본 테마, One Dark 다크 모드, `/architecture`, `/api-docs`를 갖춘 개인 사이트 구축 | `just`, `uv` 또는 사이트 런타임, systemd 사용자 서비스, `archify`, `unslop`, Playwright |
 | `profile-showcase` | `vimkim/vimkim` 프로필 README용 항목을 제안하고 확인 후 추가 | `vimkim/vimkim` 푸시 권한이 있는 인증된 `gh`, Git, Python 3 (사용자 직접 호출 전용) |

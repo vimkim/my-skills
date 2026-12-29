@@ -2,13 +2,13 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/readme/hero-light.svg">
-    <img src="./assets/readme/hero-light.svg" width="100%" alt="my-skills: 23 general-purpose agent skills for Claude Code and Codex">
+    <img src="./assets/readme/hero-light.svg" width="100%" alt="my-skills: 24 general-purpose agent skills for Claude Code and Codex">
   </picture>
 </p>
 
 <p align="center"><strong>English</strong> · <a href="./README.ko.md">한국어</a></p>
 
-`vimkim/my-skills` is the editable source collection for 23 general-purpose agent skills shared across Claude Code and Codex. Each skill lives under `skills/<name>/` with a `SKILL.md` file and its supporting resources, and installs directly from GitHub or syncs safely from a local checkout.
+`vimkim/my-skills` is the editable source collection for 24 general-purpose agent skills shared across Claude Code and Codex. Each skill lives under `skills/<name>/` with a `SKILL.md` file and its supporting resources, and installs directly from GitHub or syncs safely from a local checkout.
 
 ## How it works
 
@@ -60,6 +60,7 @@ Remote installation requires Git and Node **22.20+** (no local clone, Python, or
 | Skill | Purpose | Requirements |
 |---|---|---|
 | `just-daemonize` | Make project services reproducible through `just` lifecycle recipes | `just`, project runtime dependencies, and host process manager |
+| `gh-release` | Set up hybrid GitHub Releases (Actions + local `gh`), thin `just` recipes, and zero-build remote binary installers | `just`, authenticated `gh`, Git; optional GitHub Actions |
 | `my-just-preference` | Author thin zero-argument justfiles for `just --choose` and remote `serve` defaults | `just` |
 | `my-site-preference` | Build personal sites and dashboards with light default theme, One Dark mode, `/architecture`, and `/api-docs` | `just`, `uv` or site runtime, systemd user services, `archify`, `unslop`, Playwright |
 | `profile-showcase` | Propose a project entry for `vimkim/vimkim` and add it after confirmation | Authenticated `gh` with push access to `vimkim/vimkim`, Git, Python 3; user-invoked only |

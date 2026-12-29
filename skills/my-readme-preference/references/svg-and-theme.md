@@ -37,8 +37,9 @@ Align the hero SVG palette with `slidev-unslop` editorial tokens and GitHub's `#
 - **Outer frame**: explicit full-canvas `<rect x="1" y="1" width="1198" height="..." rx="12" />` filled with the theme surface and stroked with the 1px hairline border; outer content padding at least `32` SVG units.
 - **Inner panels**: `rx="6"` and 1px hairline border on the tint fill.
 - **Typography**:
-  - Sans stack: `-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`
-  - Monospace stack: `ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace`
+  - Sans stack: `-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Noto Sans", "Liberation Sans", "Malgun Gothic", sans-serif`
+  - Monospace stack: `ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", SFMono-Regular, Menlo, "Liberation Mono", "DejaVu Sans Mono", "Malgun Gothic", monospace`
+  - Why: GitHub renders README SVGs inside sandboxed `<img>` tags without web fonts. macOS-only monospace stacks (`ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace`) miss every named font on Windows and fall through to `Courier New` or Korean bitmap `GulimChe`. Always include Windows system fonts (`Cascadia Mono`, `Consolas`, `Segoe UI Variable`/`Segoe UI`) plus `"Malgun Gothic"` when CJK glyphs appear, and allow enough horizontal padding for `Consolas` width metrics.
 - **Minimum font sizes** (evaluated at `900px` desktop render width):
   - Project title: `>= 40` SVG units
   - Subtitle and essential labels: `>= 20` SVG units

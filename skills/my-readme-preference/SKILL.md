@@ -98,6 +98,7 @@ Run structural checks before visual review:
 - If `~/.codex/skills/beautify-github-readme/scripts/audit_readme.py` exists, run it on both `README.md` and `README.ko.md`.
 - Verify bilingual parity: top language switcher links resolve both ways, `##` heading count and order match, all referenced `assets/readme/*.svg` files exist, and CLI/code blocks match across both files.
 - Verify every SVG has `viewBox`, `<title>`, and `<desc>`, and omits `<script>`, `<foreignObject>`, external stylesheets, and remote image URLs.
+- Verify SVG `font-family` attributes use cross-platform system stacks from `references/svg-and-theme.md` (no macOS-only monospace stack missing `Cascadia Mono` / `Consolas`).
 
 Run visual checks with headless Playwright (pass `executable_path` of a cached `~/.cache/ms-playwright/chromium_headless_shell-*` binary if Playwright's default browser is not installed):
 
