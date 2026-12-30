@@ -48,7 +48,7 @@ Remote installation requires Git and Node **22.20+** (no local clone, Python, or
 
 | Skill | Purpose | Requirements |
 |---|---|---|
-| `my-readme-preference` | Write bilingual English and Korean READMEs with light/dark Pure SVGs and Archify diagrams | `archify` and `unslop` (optional `korean-humanizer`, `beautify-github-readme`, Playwright) |
+| `my-readme-preference` | Write bilingual English and Korean READMEs with demo-first CLI/Web GIF or screenshot previews, light/dark Pure SVG heroes, and Archify diagrams | `archify` and `unslop` (optional `asciinema`, `agg`, `ffmpeg`, `korean-humanizer`, `beautify-github-readme`, Playwright) |
 | `markdown-write` | Write and validate Markdown for docserve | Python 3; `docserve-check` (optional Playwright/Chromium for `--render`) |
 | `serve-docs` | Return direct HTTPS viewing links after creating readable documents | Access to the persistent docserve server on dev2 |
 | `slidev-unslop` | Build or rework editorial Slidev decks with text export, lint, and PDF export | Node.js 22+, `@slidev/cli`, Playwright/Chromium, `pdf-lib`, optional `just` |

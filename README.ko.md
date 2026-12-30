@@ -48,7 +48,7 @@ npx --yes skills@1.7.0 add vimkim/my-skills --global --skill vimkim-mode --agent
 
 | 스킬 | 하는 일 | 필요한 도구 |
 |---|---|---|
-| `my-readme-preference` | 라이트/다크 Pure SVG 배너와 Archify 다이어그램이 포함된 영문·국문 README 작성 | `archify`, `unslop` (선택: `korean-humanizer`, `beautify-github-readme`, Playwright) |
+| `my-readme-preference` | 데모 우선 CLI/Web GIF·스크린샷, 라이트/다크 Pure SVG 배너, Archify 다이어그램이 포함된 영문·국문 README 작성 | `archify`, `unslop` (선택: `asciinema`, `agg`, `ffmpeg`, `korean-humanizer`, `beautify-github-readme`, Playwright) |
 | `markdown-write` | docserve용 마크다운 문서 작성 및 검증 | Python 3, `docserve-check` (선택: `--render`용 Playwright/Chromium) |
 | `serve-docs` | 사람이 읽을 문서를 만든 뒤 dev2 HTTPS 열람 링크 안내 | dev2의 상시 실행 docserve 서버 접근 권한 |
 | `slidev-unslop` | 편집형 Slidev 발표 자료 구성, 텍스트 추출, 린트 및 PDF 내보내기 | Node.js 22+, `@slidev/cli`, Playwright/Chromium, `pdf-lib`, 선택적 `just` |

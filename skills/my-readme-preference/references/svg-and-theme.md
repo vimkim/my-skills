@@ -54,10 +54,13 @@ Align the hero SVG palette with `slidev-unslop` editorial tokens and GitHub's `#
 assets/readme/
 ├── hero-light.svg
 ├── hero-dark.svg
-├── how-it-works-light.svg
-├── how-it-works-dark.svg
+├── demo.gif                    # CLI/TUI or interactive Web demo (when visual)
+├── demo-light.png              # Static Web light screenshot (alternative to demo.gif)
+├── demo-dark.png               # Static Web dark screenshot (paired with demo-light.png)
+├── how-it-works-light.svg      # Default for Full; optional for Compact
+├── how-it-works-dark.svg       # Default for Full; optional for Compact
 └── source/
-    └── how-it-works.json
+    └── how-it-works.json       # Default for Full; optional for Compact
 ```
 
 Ignore disposable Archify artifacts in `.gitignore`:
